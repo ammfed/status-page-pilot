@@ -1,0 +1,23 @@
+name: Something is wrong
+description: The product does not do what you expected.
+labels: ["bug", "needs-triage"]
+projects: ["ammfed/13"]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, and what you saw. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      description: The page address, and your browser or device.

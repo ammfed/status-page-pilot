@@ -6,7 +6,7 @@ A status page that shows the stakeholders of a software project where it stands,
 
 This project follows the zero-to-one workflow, version 0.1.0. The `onboard` skill names the current phase and the next step.
 
-- Board: <link, added when the board exists>
+- Board: https://github.com/users/ammfed/projects/13
 - Brief: `docs/brief.md`
 
 ## The shared record
@@ -44,6 +44,20 @@ When the shared record and a ticket disagree, name the difference in the pull re
 - A risky change (stored data, sign-in, payments, deletion) gets as much checking as it needs, because a mistake there is hard to undo. Say in the pull request what you checked, so that the reviewer can judge it.
 - A review runs in a clean session that reads the change, the ticket and the shared record. The session that wrote the code judges it too kindly.
 - Prefer an automatic check to a written rule, because a check cannot be forgotten. When a rule in this file becomes a check, remove the rule.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `ammfed/status-page-pilot`, and the `gh` command line reads and writes them. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the root of the repository. See `docs/agents/domain.md`.
 
 ## Project rules
 

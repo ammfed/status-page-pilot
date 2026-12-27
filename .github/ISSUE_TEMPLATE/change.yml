@@ -1,0 +1,17 @@
+name: A change to what was agreed
+description: The problem, the people or the constraints changed after the brief or the spec was accepted.
+labels: ["change"]
+projects: ["ammfed/13"]
+body:
+  - type: textarea
+    id: changed
+    attributes:
+      label: What changed?
+      description: What is different now from what the brief or the spec says.
+    validations:
+      required: true
+  - type: textarea
+    id: stays
+    attributes:
+      label: What stays the same?
+      description: Leave this empty if you do not know.

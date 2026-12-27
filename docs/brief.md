@@ -2,7 +2,7 @@
 
 Comes from: the talk with @ammfed on 2026-12-27.
 Accepted by: @ammfed, 2026-12-27
-Map: <set when the map exists>
+Map: https://github.com/ammfed/status-page-pilot/issues/2
 
 ## People
 

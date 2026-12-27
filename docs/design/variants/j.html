@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status page pilot: 4 of 8 parts work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<style>
+:root{
+  --paper:#F1F3F1; --main:#97075F; --ink:#24101E; --soft:#5F4C59;
+  --edge:clamp(1rem,3.2vw,4rem);      /* space at both sides of the page */
+  --side:clamp(11rem,18.6vw,24rem);   /* the narrow column: the state in words */
+  --gap:clamp(1.5rem,2.8vw,3.5rem);
+  --fit:17;                           /* width of a line / its type size */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(1rem,.5rem + .64vw,1.75rem);background:var(--paper);-webkit-text-size-adjust:100%}
+body{color:var(--ink);background:var(--paper);font-family:Anybody,"Arial Narrow",sans-serif;font-weight:450;font-stretch:92%;line-height:1.4;font-size:1rem}
+ul,ol{list-style:none}
+a{color:inherit;font-weight:700;text-underline-offset:.22em;text-decoration-thickness:.1em}
+a:hover{text-decoration-thickness:.18em}
+a:focus-visible{outline:.2rem solid var(--ink);outline-offset:.25rem;border-radius:.1rem}
+
+/* first screen */
+.screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-block:1.75rem 1.9rem}
+.top{padding-inline:var(--edge);display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1.4rem;row-gap:.2rem}
+.name{font-size:2.1rem;line-height:1.1;font-weight:800;font-stretch:100%}
+.what{font-size:1.25rem;font-weight:500}
+.read{margin-inline-start:auto;font-size:.95rem;color:var(--soft)}
+.row{display:grid;grid-template-columns:var(--side) minmax(0,1fr);column-gap:var(--gap);padding-inline:var(--edge)}
+
+/* the wall: every part is one line, as wide as the block */
+.wall{margin-block:1.2rem 1.3rem}
+.lines{container-type:inline-size;color:var(--main)}
+.lines li,.lines p{font-size:calc(100cqi / var(--fit));line-height:1.14;font-weight:800;letter-spacing:.012em;white-space:nowrap;font-stretch:var(--w)}
+.lines a{font-weight:inherit;text-decoration-thickness:.06em;text-underline-offset:.12em}
+.now{background:var(--main);color:var(--paper);align-items:center;padding-block:.45rem .4rem;margin-block:.55rem .6rem}
+.now .lines{color:inherit}
+.now a:focus-visible{outline-color:var(--paper)}
+/* hollow: the stroke is painted first, the ground color covers its inner half */
+.later .lines :is(li,p){-webkit-text-fill-color:var(--paper);-webkit-text-stroke:max(.06em,2.3px) var(--main);paint-order:stroke fill}
+
+.claim{container-type:inline-size;font-size:1rem;font-weight:800}
+.claim span{display:block;white-space:nowrap;font-size:calc(100cqi / 4.5);line-height:1.02;font-stretch:var(--w);letter-spacing:.012em}
+.claim span:first-child{font-size:calc(100cqi / 3.3);line-height:1.04}
+.what,.label,.fact,.facts p,.more h2{text-wrap:balance}
+.label{font-size:1.25rem;line-height:1.22;font-weight:700;font-stretch:96%}
+.fact{margin-top:.9rem}
+.fact .label{display:block}
+.fact b,.facts b{font-weight:700}
+.later .label{padding-top:.45rem}
+.later .fact{margin-top:.35rem}
+
+/* facts under the wall */
+.facts{align-items:start}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 2rem}
+.ask div{margin-inline-end:auto}
+.go{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:.7rem 1.2rem .65rem;font-size:1.1rem;line-height:1.2}
+.go:hover{text-decoration:underline}
+.facts p{font-size:1.05rem}
+.facts .ask p{font-size:1.5rem;line-height:1.25;font-weight:500;margin-top:.1rem}
+.facts .label{font-size:1.25rem}
+.warn{background:var(--ink);color:var(--paper);padding:.7rem .9rem .75rem}
+.warn .label{font-size:1.6rem}
+.old{background:var(--ink);color:var(--paper);padding:.6rem var(--edge) .55rem;margin-block:-1.75rem .9rem;font-size:1.1rem}
+
+/* many parts: two lines side by side */
+.many .pairs ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap);--fit:14.5}
+.many .pairs li{font-size:calc((100cqi - var(--gap)) / 2 / var(--fit));line-height:1.24}
+
+.fin{padding-block:1.4rem}
+.fin .wall{margin-block:.9rem 1rem}
+.fin .lines li{line-height:1.1}
+
+/* below the first screen */
+.more{padding-block:4.5rem 0}
+.more h2{font-size:1.65rem;line-height:1.15;font-weight:800;font-stretch:100%}
+.more .row+.row{margin-top:4rem}
+.steps li{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) auto;column-gap:1.5rem;align-items:center;padding-block:.28rem;font-size:1.1rem}
+.steps b{font-size:2.1rem;line-height:1.15;font-weight:800;font-stretch:100%;color:var(--main);letter-spacing:.012em}
+.steps .s-later b{-webkit-text-fill-color:var(--paper);-webkit-text-stroke:max(.06em,2.3px) var(--main);paint-order:stroke fill}
+.steps .s-now{background:var(--main);color:var(--paper);margin-block:.4rem;padding:.6rem 1rem .55rem;margin-inline:-1rem}
+.steps .s-now b{color:inherit}
+.done li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.5rem;padding-block:.3rem;font-size:1.1rem}
+.done b{font-weight:700;font-size:1.25rem}
+.release p{font-size:1.1rem;max-width:36em}
+.release p:first-child{font-size:1.25rem;font-weight:700}
+.release p+p{margin-top:.5rem}
+.end{padding:4.5rem var(--edge) 2rem;font-size:.95rem;color:var(--soft)}
+
+.caption{padding:1.1rem var(--edge) 1rem;background:#D9DDD9;font-size:1.1rem;font-weight:500;line-height:1.35}
+.caption b{font-weight:800}
+
+@media (max-width:56rem){
+  :root{--fit:11.4;--edge:1rem}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .screen{padding-block:1.1rem 1.2rem}
+  .top{display:block}
+  .name{font-size:1.75rem}
+  .what{font-size:1.06rem;line-height:1.3;margin-top:.15rem}
+  .read{margin-top:.25rem;font-size:.9rem}
+  .wall{margin-block:.9rem .8rem}
+  .lines li,.lines p{font-stretch:var(--n,var(--w))}
+  .lines li,.lines p{line-height:1.17}
+  .claim{container-type:normal}
+  .claim,.claim span,.claim span:first-child{font-size:1.9rem;line-height:1.15}
+  .claim span{display:inline;font-stretch:100%}
+  .claim span:first-child{margin-inline-end:.1em}
+  .fact{margin-top:.1rem;margin-bottom:.45rem}
+  .now{padding-block:.5rem .4rem;margin-block:.5rem .6rem}
+  .label,.facts .label{font-size:1.1rem}
+  .later .label{padding-top:0}
+  .later .fact{margin-top:0;margin-bottom:.3rem}
+  .facts{row-gap:.7rem}
+  .facts p{font-size:1rem}
+  .facts .ask{order:-1}
+  .go{padding:.75rem 1rem .7rem;font-size:1rem}
+  .warn{margin-block:.4rem .6rem}
+  .warn .label{font-size:1.3rem;display:block}
+  .old{margin-block:-1.1rem .8rem;font-size:1rem}
+  .facts .ask p{font-size:1.2rem}
+  .many .pairs ul{display:block;--fit:17}
+  .many .pairs li{font-size:calc(100cqi / var(--fit));line-height:1.17}
+  .fin .lines li{line-height:1.36}
+  .more{padding-top:3rem}
+  .more .row{row-gap:.8rem}
+  .more .row+.row{margin-top:2.8rem}
+  .steps li{grid-template-columns:minmax(0,1fr) auto}
+  .steps li span{grid-column:1/-1;grid-row:2}
+  .steps b{font-size:1.75rem}
+  .end{padding-top:3rem}
+}
+@media (forced-colors:active){
+  .later .lines :is(li,p),.steps .s-later b{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;font-weight:300}
+  .now,.s-now{border-block:.25rem solid CanvasText}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="screen ">
+<header class="top"><h1 class="name">Status page pilot</h1><p class="what">A page that shows where a software project stands.</p><p class="read">Facts read 28 December 2026 at 14:15 UTC</p></header>
+<div class="wall">
+<section class="row works">
+<div><h2 class="claim"><span style="--w:106.24%">4 of 8</span> <span style="--w:66.24%">parts work</span></h2><p class="fact"><b class="label">Moving</b> The last part was finished on 28 December 2026.</p></div>
+<div class="lines "><ul>
+<li style="--w:111.74%;--n:75.24%">See how far the project is</li>
+<li style="--w:84.49%;--n:56.74%">See whether the project is moving</li>
+<li style="--w:76.99%;--n:51.24%">See what works and what comes next</li>
+<li style="--w:97.49%;--n:65.24%">Know how fresh the facts are</li>
+</ul></div>
+</section>
+<section class="row now">
+<div><h2 class="label">The team makes this now</h2></div>
+<div class="lines "><ul>
+<li style="--w:79.99%;--n:53.74%">See each decision that waits for you</li>
+</ul></div>
+</section>
+<section class="row later">
+<div><h2 class="label">3 parts come later</h2><p class="fact">The first release comes at step&nbsp;7,&nbsp;Ship.</p></div>
+<div class="lines "><ul>
+<li style="--w:116.74%;--n:78.49%">Open the newest release</li>
+<li style="--w:104.24%;--n:70.24%">Read the page on any device</li>
+<li style="--w:81.49%;--n:55.49%">Set the page up for another project</li>
+</ul></div>
+</section>
+</div>
+<div class="row facts">
+<div><h2 class="label">Step 5 of 8, Build</h2><p>The team makes the parts, one by one.</p></div>
+<section class="ask"><div><h2 class="label">1 decision waits for you</h2><p>Which decisions belong on the page?</p></div><a class="go" href="https://github.com/ammfed/status-page-pilot/issues">Give your answer</a></section>
+</div>
+</div>
+<div class="more">
+<section class="row"><h2>The eight steps of the work</h2><ol class="steps">
+<li class="s-done"><b>Set up</b><span>The team gets its workspace ready.</span><em style="font-style:normal">Done</em></li>
+<li class="s-done"><b>Research</b><span>The team writes down the problem to solve.</span><em style="font-style:normal">Done</em></li>
+<li class="s-done"><b>Prototype</b><span>The team tries ideas and chooses the look.</span><em style="font-style:normal">Done</em></li>
+<li class="s-done"><b>Plan</b><span>The team splits the work into parts.</span><em style="font-style:normal">Done</em></li>
+<li class="s-now"><b>Build</b><span>The team makes the parts, one by one.</span><em style="font-style:normal">Now</em></li>
+<li class="s-later"><b>Test</b><span>The team checks that everything works.</span><em style="font-style:normal">Later</em></li>
+<li class="s-later"><b>Ship</b><span>The product goes live.</span><em style="font-style:normal">Later</em></li>
+<li class="s-later"><b>Improve</b><span>The team learns and makes it better.</span><em style="font-style:normal">Later</em></li>
+</ol></section>
+<section class="row"><h2>The parts that work</h2><ul class="done">
+<li><b>Know how fresh the facts are</b><span>Finished on 28 December 2026</span></li>
+<li><b>See what works and what comes next</b><span>Finished earlier</span></li>
+<li><b>See whether the project is moving</b><span>Finished earlier</span></li>
+<li><b>See how far the project is</b><span>Finished earlier</span></li>
+</ul></section>
+<section class="row"><h2>The release</h2><div class="release"><p>There is no release yet.</p><p>The first release comes at step 7, Ship. Its notes will stand here.</p><p><a href="https://ammfed.github.io/status-page-pilot/staging/">Open the page as it runs today</a></p></div></section>
+</div>
+</main>
+<footer class="end">For builders: <a href="https://github.com/ammfed/status-page-pilot">the project on GitHub</a></footer>
+</body>
+</html>

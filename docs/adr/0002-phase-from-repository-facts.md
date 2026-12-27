@@ -1,0 +1,3 @@
+# The phase comes from the facts in the repository, and the board is not read
+
+The project's board has a Phase and a Status value for each piece of work, and the page could show them. But a program can read those values only with a classic personal token of one person, which expires and reaches further than this project. So the page reads the repository only: it works out the phase from the same facts that the zero-to-one workflow reads, such as the accepted brief, the open decisions, the spec and its tickets, the acceptance issue and the release. The page needs no secret and nothing to renew. It gives up a phase that a builder sets by hand on the board, and it links the board for readers who want it.

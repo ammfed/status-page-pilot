@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Status page pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block">
+<style>
+:root{--green:#00573F;--ink:#07261D;--moss:#3F584E;--ground:#E8F1EF;--white:#fff;--mint:#C5E6D8;--now:#FFC629}
+*{box-sizing:border-box}
+html{font-size:clamp(100%,3.4vw,170%);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font-family:"Familjen Grotesk","Trebuchet MS",sans-serif;font-size:1rem;line-height:1.3}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block}
+a{color:var(--green);font-weight:700;text-underline-offset:.18em;text-decoration-thickness:.09em}
+a:hover{text-decoration-thickness:.18em}
+a:focus-visible{outline:.2rem solid var(--ink);outline-offset:.2rem;background:var(--now);color:var(--ink)}
+.go{display:inline-block;background:var(--green);color:var(--white);text-decoration:none;padding:.7rem 1.2rem;min-height:2.75rem}
+.go:hover{background:var(--ink)}
+
+/* ---------- The first screen on a phone ---------- */
+.screen{display:flex;flex-direction:column;background:var(--ground);--H:25rem;--W:11.55rem;min-height:52.75rem}
+.id{background:var(--green);color:var(--white);padding:.9rem 1rem .85rem}
+.name{font-size:1.4rem;line-height:1.15;font-weight:700}
+.what{font-size:.97rem;color:var(--mint)}
+.count{font-size:2.95rem;line-height:1;font-weight:700;letter-spacing:-.03em;margin-top:.5rem;white-space:nowrap}
+.fact{padding:.7rem 1rem;font-size:1rem;line-height:1.3;background:var(--white)}
+.lead{font-weight:700;font-size:1.1rem;white-space:nowrap}
+.move{order:1;min-height:3.4rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.move p+p{font-size:.88rem}
+.sign{display:inline-block;margin-inline-end:.45rem;width:.75rem;height:.8rem;background:var(--green);clip-path:polygon(0 0,100% 50%,0 100%)}
+.stuck .sign{clip-path:none;background:var(--now)}
+.stage{order:2;position:relative;height:var(--H);margin:.9rem 1rem 1.6rem}
+.ask{order:3;padding-block:.8rem .85rem}
+.ask a{display:block;width:max-content;margin-top:.25rem}
+.step{order:4;border-top:1px solid #B9CCC5}
+.read{order:5;padding:.6rem 1rem;font-size:.88rem;margin-top:auto;color:var(--moss)}
+.object{position:absolute;inset-block-start:0;inset-inline-start:0;width:var(--W);height:var(--H);outline:.3rem solid var(--ink);border-radius:.6rem;z-index:1}
+.object img{width:100%;height:100%;border-radius:.6rem;object-fit:cover}
+.slot{position:absolute;inset-inline:0;background:var(--ground);border:.1rem dashed var(--moss)}
+.s4{top:calc(var(--t4)*100%);height:calc(var(--h4)*100%)}
+.s5{top:calc(var(--t5)*100%);height:calc(var(--h5)*100%)}
+.object.empty{outline:.12rem dashed var(--moss);display:grid;align-items:end;padding:1rem;font-size:1rem;font-weight:600;color:var(--moss)}
+.part{position:absolute;inset-inline-start:calc(var(--W) + 1.25rem);inset-inline-end:-.3rem;height:2.9rem;line-height:1.05;display:flex;flex-direction:column;justify-content:center}
+.word{font-size:.78rem;color:var(--moss);display:flex;align-items:center;gap:.35rem;line-height:1.1}
+.title{font-size:.925rem;font-weight:600;text-wrap:balance}
+.p5 .title{font-size:.9rem;white-space:nowrap}
+.part::before{content:"";position:absolute;inset-inline-start:-.95rem;width:.75rem;top:50%;border-top:.125rem solid var(--green)}
+.word::before{content:"";width:.6rem;height:.6rem;background:var(--green);flex:none}
+.later>.word::before{background:none;border:.1rem dashed var(--moss)}
+.now>.word::before{display:none}
+.part.later::before{border-top:.1rem dashed var(--moss)}
+.part.now{background:var(--now);z-index:2;inset-inline-start:calc(var(--W) - 2.4rem);padding-inline:.6rem 0;height:calc(var(--h4)*var(--H) + .5rem);top:calc(var(--t4)*var(--H) - .5rem)}
+.part.now::before{display:none}
+.now .word{color:var(--ink);font-weight:600}
+.now .title{font-weight:700}
+.p1{top:0}.p2{top:3.2rem}.p3{top:6.4rem}.p7{top:9.8rem}.p8{top:13rem}
+.p5{top:21.1rem;height:2rem}.p6{top:23.3rem;height:2.7rem}
+.p4.works{top:16.9rem}
+.p7::before,.p8::before{display:none}
+.wide{display:none}
+.line{display:none}
+@media(max-width:1179.9px){
+ .release,.finished .step .short{display:none}
+ .step a{display:block;width:max-content;margin-top:.25rem}
+ .many .p4 .title{white-space:normal}
+ .steps8 .part{height:3.05rem}
+ .t1{top:0}.t2{top:3.1rem}.steps8 .t3{top:6.2rem;height:4.4rem}.t4{top:10.9rem}.t5{top:13.9rem}.t6{top:16.9rem}.t7{top:19.9rem}.t8{top:22.6rem}
+ .steps8 .part::before{display:none}
+ .steps8 .t3 .line{display:block;font-size:.82rem;line-height:1.1;text-wrap:balance}
+}
+
+/* ---------- The first screen on a laptop or larger: the plate ---------- */
+@media(min-width:1180px){
+ html{font-size:min(170%,max(clamp(92%,1.25vw,100%),min(1.25vw,2vh)))}
+ .screen{--H:39rem;--W:18.02rem;--top:2.9rem;--x:28.4rem;display:block;position:relative;min-height:max(100vh,50rem);
+  background:linear-gradient(90deg,var(--green) 0 calc(50% - 2.6rem),var(--ground) 0)}
+ .id,.stage{position:absolute;inset-block-start:0;inset-inline-start:calc(50% - 40rem);width:80rem;padding:0;margin:0;background:none}
+ .stage{height:43rem}
+ .name{position:absolute;top:2.35rem;left:3rem;font-size:2.3rem;line-height:1;letter-spacing:-.015em}
+ .what{position:absolute;top:2.35rem;left:48.4rem;width:20rem;font-size:1.5rem;line-height:1.15;color:var(--ink);font-weight:600}
+ .count{position:absolute;left:2.85rem;top:18.2rem;margin:0;line-height:.9;font-size:4.3rem}
+ .count b{display:block;line-height:.86;font-size:8.6rem;letter-spacing:-.045em;margin-inline-start:-.03em}
+ .object{top:var(--top);left:var(--x);outline-width:.55rem;border-radius:1.2rem}
+ .object img{border-radius:1.2rem}
+ .part{position:absolute}
+ .title,.p5 .title{font-size:1.12rem;line-height:1.15}
+ .word{font-size:.95rem}
+ /* a part that works: a bracket as tall as its place on the picture */
+ .part.works{left:3rem;right:auto;width:24rem;color:var(--white);display:flex;flex-direction:row;justify-content:start;align-items:baseline;gap:.6rem;line-height:1.15;padding-top:.35rem;border-inline-end:.16rem solid var(--mint)}
+ .part.works::before{display:none}
+ .works .word{color:var(--mint)}
+ .works .word::before{background:var(--mint)}
+ .part.works .title::after{content:"";position:absolute;right:0;top:1.05rem;width:.9rem;border-top:.16rem solid var(--mint)}
+ .p1{top:calc(var(--top) + .085*var(--H));height:calc(var(--h1)*var(--H) - .085*var(--H) - .1rem)}
+ .p2{top:calc(var(--top) + var(--t2)*var(--H) + .1rem);height:calc(var(--h2)*var(--H) - .2rem)}
+ .p3{top:calc(var(--top) + var(--t3)*var(--H) + .1rem);height:calc(var(--h3)*var(--H) - .2rem)}
+ .p4.works{top:calc(var(--top) + var(--t4)*var(--H) + .1rem);height:calc(var(--h4)*var(--H) - .2rem)}
+ .p5.works{top:calc(var(--top) + var(--t5)*var(--H) + .1rem);height:calc(var(--h5)*var(--H) - .2rem)}
+ .p6{top:calc(var(--top) + var(--t6)*var(--H) + .1rem);height:calc(var(--h6)*var(--H) - .2rem)}
+ /* the piece of now slides into its place */
+ .part.now{left:37.2rem;right:auto;width:24.6rem;top:calc(var(--top) + var(--t4)*var(--H));height:calc(var(--h4)*var(--H));padding:0 1.15rem;gap:.2rem}
+ .now .title{font-size:1.45rem;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+ .now .word{font-size:1.05rem}
+ /* parts of later: outlines at their own size */
+ .part.later{display:block;border:.13rem dashed var(--moss)}
+ .part.later::before{display:none}
+ .p5.later{left:48.4rem;right:auto;width:13.4rem;top:calc(var(--top) + var(--t5)*var(--H) + .45rem);height:calc(var(--h5)*var(--H) - .3rem);padding:0 .8rem;display:flex}
+ .p5.later::before{display:block;border-top:.13rem dashed var(--moss);left:-1.35rem;width:1.3rem}
+ .p7{left:29.8rem;width:32rem;right:auto;top:7rem;height:21.6rem;border-radius:.7rem;padding:1.3rem 1rem 0 18.6rem}
+ .p8{left:63.8rem;width:13.2rem;right:auto;top:13.8rem;height:28.6rem;border-radius:1.1rem;padding:7.4rem 1rem 0}
+ .p7.later .title,.p8.later .title{font-size:1.6rem;line-height:1.1;letter-spacing:-.01em;display:block;margin-top:.2rem}
+ .p8 .title{text-wrap:wrap}
+ /* the strip */
+ .fact{position:absolute;top:43rem;bottom:0;padding:1.15rem 0 0;font-size:1.05rem;background:none;border:0}
+ .screen::after{content:"";position:absolute;inset:43rem 0 0;background:var(--white);border-top:.55rem solid var(--ink)}
+ .fact,.read{z-index:3}
+ .fact{padding-top:1.5rem}
+ .lead{font-size:1.35rem;line-height:1.2}
+ .move{display:block;left:calc(50% - 37rem)}
+ .move p+p{font-size:1.05rem}
+ .ask{left:calc(50% - 11.6rem)}
+ .ask a{display:inline;margin:0 0 0 .3rem}
+ .step{left:calc(50% + 18.2rem)}
+ .read{position:absolute;margin:0;padding:0;left:calc(50% + 8.4rem);top:39.6rem;width:14rem;font-size:.95rem;line-height:1.25}
+ .read span{display:block}
+}
+
+/* the blank page inside the outlines of later */
+.ghost{display:none}
+@media(min-width:1180px){
+ .later .ghost{display:block;position:absolute;border:0 dashed #94AFA5}
+ .p8 .g1{inset:0 0 auto;height:4.4rem;border-bottom-width:.1rem}
+ .p8 .g2{inset:4.4rem 0 auto;height:1.9rem;border-bottom-width:.1rem}
+ .p8 .g3{inset:auto 0 3rem;height:5.8rem;border-width:.1rem 0}
+ .p8 .g4{inset:auto 0 5.6rem;border-bottom-width:.1rem}
+ .p7 .g1{inset:auto 0 3.4rem 17rem;border-bottom-width:.1rem}
+ .p7 .g2{inset:auto 5.4rem 0 auto;height:3.4rem;border-left-width:.1rem}
+}
+
+/* ---------- finished: the green ground is under everything ---------- */
+@media(min-width:1180px){
+ .finished{background:var(--green)}
+ .finished .what,.finished .read{color:var(--white)}
+ .finished .p7,.finished .p8{outline:.4rem solid var(--ink);border:0;background:var(--mint);color:var(--ink);display:flex;flex-direction:column;gap:.1rem}
+ .finished .p7{left:29.8rem;width:32rem;top:7rem;height:23.4rem;padding:0 0 0 17.6rem;overflow:hidden;justify-content:end}
+ .finished .p8{left:63.8rem;width:13.2rem;top:13.8rem;height:28.2rem;padding:7.4rem 1rem 0}
+ .finished .wide{display:block;position:absolute;inset:0 0 auto;width:100%;height:20rem}
+ .finished .p7 .word{height:1.35rem}.finished .p7 .title{padding-bottom:.45rem}
+ .finished .p7 .word,.finished .p8 .word{color:var(--ink)}
+ .finished .p7 .word::before,.finished .p8 .word::before{background:var(--green)}
+ .finished .p7 .title::after,.finished .p8 .title::after{display:none}
+ .finished .p8 .title{font-size:1.6rem;line-height:1.1}
+ .finished .p8 .word,.finished .p8 .title{position:relative;z-index:1}
+ .finished .p8{overflow:hidden}
+ .finished .p8 .g1{display:block;position:absolute;inset:0 0 auto;height:4.4rem;background:var(--green)}
+ .finished .p8 .g2{display:block;position:absolute;inset:4.4rem 0 auto;height:1.9rem;background:var(--white)}
+ .finished .p8 .g3{display:block;position:absolute;inset:auto 0 3rem;height:5.8rem;background:var(--white)}
+ .finished .step a,.finished .step .full{display:none}
+ .release{position:absolute;left:48.4rem;top:31.8rem;width:13.6rem;color:var(--white);font-size:1.05rem}
+ .release b{display:block;font-size:2.1rem;line-height:1.1;letter-spacing:-.015em}
+ .release .go{background:var(--now);color:var(--ink);margin-top:.7rem;font-size:1.1rem}
+ .release .go:focus-visible{outline-color:var(--white)}
+ .release .go:hover{background:var(--white)}
+
+ /* ---------- trouble: the facts that need the reader stand on ink ---------- */
+ 
+}
+.stuck,.alert{background:var(--ink)!important;color:var(--white)}
+.alert a{color:var(--now)}
+.old{color:var(--ink);background:var(--now)}
+.old b{display:block}
+@media(min-width:1180px){
+ .trouble .stuck{left:0;right:calc(50% + 12.8rem);padding-inline-start:calc(50vw - 37rem);color:var(--white)}
+ .trouble .alert{left:calc(50% - 12.8rem);right:calc(50% - 16.8rem);padding-inline-start:1.2rem;color:var(--white)}
+ .trouble .read{padding:.3rem .6rem;top:39.7rem;width:13.4rem;font-size:.87rem;line-height:1.2}
+ .trouble .read b{display:inline}
+}
+
+.today.screen .id{background:var(--ground);color:var(--ink)}
+.today.screen .what{color:var(--moss)}
+.today .count.words{font-size:2.45rem}
+@media(min-width:1180px){.today .count.words{font-size:4.3rem}.today.screen .id{background:none}.today.screen .what{color:var(--ink)}}
+/* ---------- today: no picture yet, the eight steps stand in for the parts ---------- */
+@media(min-width:1180px){
+ .today.screen{background:var(--ground)}
+ .today .id{color:var(--ink)}
+ .today .count b{font-size:5.6rem;line-height:.95}
+ .today .object{font-size:1.5rem;line-height:1.2;padding:2rem 1.6rem;outline-width:.16rem}
+ .steps8 .part,.steps8 .part.later,.steps8 .part.now{left:48.4rem;width:28.6rem;right:auto;border:0;padding:0;height:4.2rem;display:grid;grid-template-columns:5.2rem 1fr;align-content:center;align-items:baseline;column-gap:1rem}
+ .steps8 .title,.steps8 .now .title{font-size:1.45rem;line-height:1.1}
+ .steps8 .line{display:block;grid-column:2;font-size:1.05rem;line-height:1.2}
+ .steps8 .part::before{display:none!important}
+ .steps8 .t1{top:6.6rem}.steps8 .t2{top:10.6rem}.steps8 .part.t3{top:14.8rem;left:37.2rem;width:39.8rem;padding:0 0 0 1.2rem;height:5.2rem;grid-template-columns:15.2rem 1fr}
+ .steps8 .t4{top:20.2rem}.steps8 .t5{top:24.2rem}.steps8 .t6{top:28.2rem}.steps8 .t7{top:32.2rem}.steps8 .t8{top:36.2rem}
+ .today .read{left:calc(50% - 37rem);width:20rem;top:40.4rem}.today .read span{display:inline}
+}
+
+/* ---------- many parts: names in columns, a row of squares for the count ---------- */
+.tally{position:absolute;display:grid;gap:.2rem}
+.tally i{aspect-ratio:1;background:var(--green)}
+.tally .now{background:var(--now)}
+.tally .later{background:none;border:.1rem dashed var(--moss)}
+.manylist h3{font-size:1.1rem;line-height:1.15}.manylist h3 span{font-weight:400}
+@media(max-width:1179.9px){
+ .many .count{letter-spacing:-.045em;font-size:2.8rem}
+ .tally{inset-inline:calc(var(--W) + 1.25rem) 0;top:0;grid-template-columns:repeat(6,1fr)}
+ .mworks,.mlater{position:absolute;inset-inline:calc(var(--W) + 1.25rem) -.3rem;font-size:.925rem;line-height:1.1;font-weight:600}
+ .mworks{top:7rem}.mlater{top:21.4rem}
+ .mworks li,.mlater li{margin-top:.35rem;text-wrap:balance}
+ .mworks li:nth-child(n+4),.mlater li:nth-child(n+2){display:none}
+ .all{position:absolute;top:25rem;inset-inline-start:calc(var(--W) + 1.25rem);font-size:.95rem}
+}
+@media(min-width:1180px){
+ .many .count{top:6.3rem}
+ .many .count b{font-size:5.6rem;line-height:.95;letter-spacing:-.05em}
+ .many .count{font-size:4.3rem}
+ .tally{left:3rem;top:16.5rem;width:23.6rem;grid-template-columns:repeat(12,1fr);gap:.35rem}
+ .tally i{background:var(--mint)}.tally .now{background:var(--now)}.tally .later{border-color:var(--mint)}
+ .mworks{position:absolute;left:3rem;top:21.5rem;width:23.8rem;color:var(--white)}
+ .mworks ul{columns:2;column-gap:1.2rem;font-size:.95rem;line-height:1.15;margin-top:.5rem}
+ .mworks li{break-inside:avoid;min-height:2.6rem;text-wrap:balance}
+ .mlater{position:absolute;left:48.4rem;top:7rem;width:28.6rem;height:22.2rem;border:.13rem dashed var(--moss);border-radius:.7rem;padding:1.3rem 1.4rem}
+ .mlater ul{columns:2;column-gap:1.4rem;font-size:1.12rem;font-weight:600;line-height:1.15;margin-top:1.1rem}
+ .mlater li{break-inside:avoid;min-height:4rem;text-wrap:balance}
+ .manylist h3{font-size:1.45rem}
+ .all{position:absolute;left:48.4rem;top:36.6rem;font-size:1.12rem}
+}
+
+/* ---------- Below the first screen ---------- */
+.more{padding:2.5rem 1rem}
+.more h2{font-size:1.6rem;line-height:1.1;letter-spacing:-.015em}
+.intro{color:var(--moss);margin-top:.3rem}
+.fin ul{display:grid;gap:1.6rem;margin-top:1.4rem}
+.fin h3,.way h3{font-size:1.1rem;line-height:1.2}
+.cut{width:100%;background:url(h-product.png) 0 calc(var(--t)/(1 - var(--h))*100%)/100% auto;aspect-ratio:calc(.46209/var(--h));margin-bottom:.7rem;outline:.12rem solid var(--ink)}
+.c1{--t:var(--t1);--h:var(--h1)}.c2{--t:var(--t2);--h:var(--h2)}.c3{--t:var(--t3);--h:.27}.c6{--t:var(--t6);--h:var(--h6)}
+.way{background:var(--ground)}
+.way ol{margin-top:1.4rem}
+.way li{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;padding-bottom:1.1rem;position:relative}
+.num{width:2.6rem;height:2.6rem;display:grid;place-items:center;font-weight:700;font-size:1.2rem;background:var(--green);color:var(--white)}
+.way .now .num{background:var(--now);color:var(--ink)}
+.way .later .num{background:none;color:var(--moss);border:.12rem dashed var(--moss)}
+.state{color:var(--moss)}
+.rel{display:grid;gap:2rem}
+.rel .big{font-size:1.25rem;font-weight:700;margin-top:.7rem}
+.prod p{margin-top:.7rem}
+footer{background:var(--ink);color:var(--white);padding:1.4rem 1rem}
+footer a{color:var(--white)}
+@media(min-width:1180px){
+ .more,footer{padding-inline:calc(50% - 37rem)}
+ .more{padding-block:4rem}
+ .more h2{font-size:2.1rem}
+ .fin ul{grid-template-columns:repeat(4,1fr);gap:0 1.5rem;grid-template-rows:auto auto auto}
+ .fin li{display:grid;grid-row:span 3;grid-template-rows:subgrid}
+ .cut{align-self:end}
+ .fin li p{grid-row:2;color:var(--moss)}.fin li h3{grid-row:3}
+ .way ol{display:grid;grid-template-columns:repeat(8,1fr);gap:1rem;margin-top:2rem}
+ .way li{display:block;padding:0}
+ .num{width:100%;margin-bottom:.8rem;justify-items:start;padding-inline-start:.7rem}
+ .rel{grid-template-columns:1fr 1fr}
+}
+
+/* very narrow phones: the picture above, the parts below it */
+@media(max-width:374.9px){
+ .screen{min-height:0}
+ .stage{height:auto;padding-top:calc(var(--H) + 1rem)}
+ .count,.many .count{font-size:2.35rem}.today .count.words{font-size:1.95rem}
+ .stage .part.part{position:relative;inset:auto;height:auto;padding:.35rem 0}
+ .stage .part.now{padding-inline:.6rem}
+ .stage .part::before{display:none}
+ .move{display:block}
+ .tally,.mworks,.mlater,.all{position:static;margin-top:.8rem}
+}
+
+/* the page with all states one under another */
+.top,.cap{padding-inline:1rem}
+.top{font-size:1.4rem;line-height:1.15;padding-block:1.5rem .2rem}
+.cap{font-size:1.05rem;padding-block:1.6rem .7rem}
+@media(min-width:1180px){.top,.cap{padding-inline-start:calc(50% - 37rem)}}
+</style></head><body>
+<main><div class="screen main " style="--t1:0.0000;--h1:0.1528;--t2:0.1528;--h2:0.0652;--t3:0.2180;--h3:0.5201;--t4:0.7382;--h4:0.1126;--t5:0.8507;--h5:0.0794;--t6:0.9562;--h6:0.0438">
+<div class="id"><h1 class="name">Status page pilot</h1><p class="what">A page that shows where a software project stands.</p><p class="count"><b>4 of 8</b> <span>parts work</span></p></div>
+<div class="stage"><div class="object"><img src="h-product.png" width="780" height="1688" alt="The first screen of the product on a phone. Two places in it are still empty: the decisions and the release."><i class="slot s4"></i><i class="slot s5"></i></div><ul class="parts"><li class="part p1 works"><span class="word">Works</span> <span class="title">See how far the project is</span></li><li class="part p2 works"><span class="word">Works</span> <span class="title">See whether the project is moving</span></li><li class="part p3 works"><span class="word">Works</span> <span class="title">See what works and what comes next</span></li><li class="part p4 now"><span class="word">Being made now</span> <span class="title">See each decision that waits for you</span></li><li class="part p5 later"><span class="word">Later</span> <span class="title">Open the newest release</span></li><li class="part p6 works"><span class="word">Works</span> <span class="title">Know how fresh the facts are</span></li><li class="part p7 later"><span class="word">Later</span> <span class="title">Read the page on any device</span><i class="ghost g1"></i><i class="ghost g2"></i></li><li class="part p8 later"><span class="word">Later</span> <span class="title">Set the page up for another project</span><i class="ghost g1"></i><i class="ghost g2"></i><i class="ghost g3"></i><i class="ghost g4"></i></li></ul></div>
+<div class="fact move moving"><p class="lead"><i class="sign"></i>Moving</p><p>Last finished part: 28 December 2026</p></div>
+<div class="fact ask "><p class="lead">1 decision waits for you</p><p>Which decisions belong on the page? <a href="#answer">Give your answer</a></p></div>
+<div class="fact step"><p class="lead">Step 5 of 8, Build</p><p>The first release comes at step 7, Ship.</p></div>
+<p class="read ">Facts read: <span>28 December 2026 at 14:15 UTC</span></p>
+</div><section class="more fin" id="parts"><h2>The parts that work</h2><p class="intro">Each one is cut from the picture above.</p><ul style="--t1:0.0000;--h1:0.1528;--t2:0.1528;--h2:0.0652;--t3:0.2180;--h3:0.5201;--t4:0.7382;--h4:0.1126;--t5:0.8507;--h5:0.0794;--t6:0.9562;--h6:0.0438"><li><div class="cut c1"></div><h3>See how far the project is</h3><p>Works</p></li><li><div class="cut c2"></div><h3>See whether the project is moving</h3><p>Works</p></li><li><div class="cut c3"></div><h3>See what works and what comes next</h3><p>Works</p></li><li><div class="cut c6"></div><h3>Know how fresh the facts are</h3><p>Works since 28 December 2026</p></li></ul></section>
+<section class="more way"><h2>The eight steps of the team</h2><ol><li class="done"><span class="num">1</span><div><h3>Set up</h3><p>The team gets its workspace ready.</p><p class="state">Done</p></div></li><li class="done"><span class="num">2</span><div><h3>Research</h3><p>The team writes down the problem to solve.</p><p class="state">Done</p></div></li><li class="done"><span class="num">3</span><div><h3>Prototype</h3><p>The team tries ideas and chooses the look.</p><p class="state">Done</p></div></li><li class="done"><span class="num">4</span><div><h3>Plan</h3><p>The team splits the work into parts.</p><p class="state">Done</p></div></li><li class="now"><span class="num">5</span><div><h3>Build</h3><p>The team makes the parts, one by one.</p><p class="state">Now</p></div></li><li class="later"><span class="num">6</span><div><h3>Test</h3><p>The team checks that everything works.</p><p class="state">Later</p></div></li><li class="later"><span class="num">7</span><div><h3>Ship</h3><p>The product goes live.</p><p class="state">Later</p></div></li><li class="later"><span class="num">8</span><div><h3>Improve</h3><p>The team learns and makes it better.</p><p class="state">Later</p></div></li></ol></section>
+<section class="more rel"><div><h2>Release</h2><p class="big">No release yet.</p><p>The first release comes at step 7, Ship.</p></div><div class="prod"><h2>The product today</h2><p>You can already open the four parts that work.</p><p><a class="go" href="https://ammfed.github.io/status-page-pilot/staging/">Open the product as it is today</a></p></div></section></main><footer><p>For builders: <a href="https://github.com/ammfed/status-page-pilot">see the work on GitHub</a></p></footer>
+</body></html>

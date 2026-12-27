@@ -133,7 +133,8 @@ header p {
 /* One wall through all eight steps: solid, orange, then dashed. */
 .steps {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  /* 0 and not auto, so that a long date cannot make its step wider than the others. */
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   margin-block-start: 1.4rem;
 }
 
@@ -179,6 +180,17 @@ header p {
 
 .steps .state {
   color: var(--quiet);
+}
+
+/* A name and a date may use a part of the gap, because "30 September 2026" is wider than the text. */
+.steps h3,
+.steps .state {
+  margin-inline-end: -0.75rem;
+}
+
+/* A date stays on one line where it fits, and breaks inside where a step is too narrow. */
+.steps time {
+  display: inline-block;
 }
 
 .steps .now .state {
@@ -228,6 +240,11 @@ header p {
   .steps li {
     padding-block: 0 1.3rem;
     padding-inline: 1.75rem 0;
+  }
+
+  .steps h3,
+  .steps .state {
+    margin-inline-end: 0;
   }
 
   .steps li::before {

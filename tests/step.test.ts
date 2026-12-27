@@ -44,11 +44,11 @@ test("a finished step has the day of the last fact that it needed", () => {
     [
       "2026-12-27",
       "2026-12-27",
-      "2027-01-03",
-      "2027-01-05",
-      "2027-01-08",
-      "2027-01-09",
-      "2027-01-10",
+      "2027-09-13",
+      "2027-09-15",
+      "2027-09-18",
+      "2027-09-19",
+      "2027-09-20",
       null,
     ],
   );
@@ -102,32 +102,32 @@ const cases: [step: number, when: string, start: () => Facts, change: (facts: Fa
     6,
     "the acceptance closed with the last ticket and not after it",
     atTest,
-    (f) => f.issues.push(acceptance(30, "2027-01-08T08:00:00Z")),
+    (f) => f.issues.push(acceptance(30, "2027-09-18T08:00:00Z")),
   ],
   [6, "a newer acceptance is open", atShip, (f) => f.issues.push(acceptance(31, null))],
   [
     7,
     "the acceptance closed a second after the last ticket",
     atTest,
-    (f) => f.issues.push(acceptance(30, "2027-01-08T08:00:01Z")),
+    (f) => f.issues.push(acceptance(30, "2027-09-18T08:00:01Z")),
   ],
   [
     7,
     "the only release is as old as the acceptance",
     atShip,
-    (f) => f.releases.push(release("2027-01-09T08:00:00Z")),
+    (f) => f.releases.push(release("2027-09-19T08:00:00Z")),
   ],
   [
     7,
     "the newest release is a trial version",
     atShip,
-    (f) => f.releases.push({ ...release("2027-01-10T08:00:00Z"), preRelease: true }),
+    (f) => f.releases.push({ ...release("2027-09-20T08:00:00Z"), preRelease: true }),
   ],
   [
     8,
     "a release came a second after the acceptance",
     atShip,
-    (f) => f.releases.push(release("2027-01-09T08:00:01Z")),
+    (f) => f.releases.push(release("2027-09-19T08:00:01Z")),
   ],
 ];
 
@@ -148,7 +148,7 @@ test("a later sign that holds does not finish a step before its turn", () => {
 test("a second round of work is judged by its own spec", () => {
   const facts = atImprove();
   facts.issues.push(
-    { ...issue(facts, SPEC), number: 40, openedAt: "2027-02-01T08:00:00Z" },
+    { ...issue(facts, SPEC), number: 40, openedAt: "2027-10-01T08:00:00Z" },
     { ...issue(facts, 15), number: 41, parent: 40, open: true, closedAt: null },
   );
   assert.equal(currentStep(facts), 5);
@@ -179,28 +179,28 @@ test("a step has no day when none of its facts has one", () => {
 
 test("a step is finished on the day in UTC, a second before midnight", () => {
   const facts = atPlan();
-  facts.files.design = "2027-01-03T23:59:59Z";
-  assert.equal(finishedOn(facts, 3), "2027-01-03");
+  facts.files.design = "2027-09-13T23:59:59Z";
+  assert.equal(finishedOn(facts, 3), "2027-09-13");
 });
 
 const latest: [step: number, fact: string, day: string, change: (facts: Facts) => void][] = [
-  [2, "the brief itself", "2027-02-01", (f) => (brief(f).addedAt = "2027-02-01T08:00:00Z")],
-  [2, "its acceptance", "2027-02-02", (f) => (brief(f).acceptedOn = "2027-02-02")],
-  [3, "an answer of the map", "2027-02-03", (f) => close(issue(f, 9), "2027-02-03T08:00:00Z")],
-  [3, "the look", "2027-02-04", (f) => (f.files.design = "2027-02-04T08:00:00Z")],
+  [2, "the brief itself", "2027-10-01", (f) => (brief(f).addedAt = "2027-10-01T08:00:00Z")],
+  [2, "its acceptance", "2027-10-02", (f) => (brief(f).acceptedOn = "2027-10-02")],
+  [3, "an answer of the map", "2027-10-03", (f) => close(issue(f, 9), "2027-10-03T08:00:00Z")],
+  [3, "the look", "2027-10-04", (f) => (f.files.design = "2027-10-04T08:00:00Z")],
   [
     4,
     "the first ticket of the spec",
-    "2027-02-05",
+    "2027-10-05",
     (f) => {
-      for (const ticket of specTicketsIn(f)) ticket.openedAt = "2027-02-06T08:00:00Z";
-      issue(f, 12).openedAt = "2027-02-05T08:00:00Z";
+      for (const ticket of specTicketsIn(f)) ticket.openedAt = "2027-10-06T08:00:00Z";
+      issue(f, 12).openedAt = "2027-10-05T08:00:00Z";
     },
   ],
-  [4, "the architecture", "2027-02-06", (f) => (f.files.architecture = "2027-02-06T08:00:00Z")],
-  [4, "the security document", "2027-02-07", (f) => (f.files.security = "2027-02-07T08:00:00Z")],
-  [5, "a ticket of the spec", "2027-02-09", (f) => close(issue(f, 13), "2027-02-09T08:00:00Z")],
-  [5, "the verification", "2027-02-08", (f) => (f.files.verification = "2027-02-08T08:00:00Z")],
+  [4, "the architecture", "2027-10-06", (f) => (f.files.architecture = "2027-10-06T08:00:00Z")],
+  [4, "the security document", "2027-10-07", (f) => (f.files.security = "2027-10-07T08:00:00Z")],
+  [5, "a ticket of the spec", "2027-10-09", (f) => close(issue(f, 13), "2027-10-09T08:00:00Z")],
+  [5, "the verification", "2027-10-08", (f) => (f.files.verification = "2027-10-08T08:00:00Z")],
 ];
 
 for (const [step, fact, day, change] of latest) {
@@ -214,9 +214,9 @@ for (const [step, fact, day, change] of latest) {
 test("Ship is finished on the day of the first release after the acceptance, not the newest", () => {
   const facts = atShip();
   facts.releases = [
-    release("2027-03-01T08:00:00Z"),
-    release("2027-02-01T08:00:00Z"),
-    release("2027-01-01T08:00:00Z"),
+    release("2027-12-01T08:00:00Z"),
+    release("2027-10-01T08:00:00Z"),
+    release("2027-09-11T08:00:00Z"),
   ];
-  assert.equal(finishedOn(facts, 7), "2027-02-01");
+  assert.equal(finishedOn(facts, 7), "2027-10-01");
 });

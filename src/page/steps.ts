@@ -36,8 +36,9 @@ function stepItem(step: Step, index: number): Html {
 `;
 }
 
-function stateInWords({ state, finishedOn }: Step): string {
+function stateInWords({ state, finishedOn }: Step): Html | string {
   if (state === "now") return "Being done now";
   if (state === "later") return "Comes later";
-  return finishedOn ? `Finished on ${dayInWords(finishedOn)}` : "Finished";
+  if (!finishedOn) return "Finished";
+  return html`Finished on <time datetime="${finishedOn}">${dayInWords(finishedOn)}</time>`;
 }

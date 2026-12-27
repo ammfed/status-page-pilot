@@ -19,6 +19,6 @@ test("a hostile title stays plain text inside a list of pieces", () => {
   );
 });
 
-test("a day is written in words and stays on one line", () => {
-  assert.equal(dayInWords("2026-12-07"), "7\u00a0December\u00a02026");
+test("a day is written in words", () => {
+  assert.equal(dayInWords("2026-12-07"), "7 December 2026");
 });

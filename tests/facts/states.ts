@@ -23,27 +23,28 @@ export const close = (issue: Issue, closedAt: string) =>
 
 export const specTicketsIn = (facts: Facts) => facts.issues.filter((each) => each.parent === SPEC);
 
-// The recorded project is at step 3. Each state below is the one before it with its step finished.
+// The recorded project is at step 3. The days are in September, because its dates are the widest.
+// Each state below is the one before it with its step finished.
 
 export function atPlan(): Facts {
   const facts = recorded();
-  close(issue(facts, 9), "2027-01-02T08:00:00Z");
-  facts.files.design = "2027-01-03T08:00:00Z";
+  close(issue(facts, 9), "2027-09-12T08:00:00Z");
+  facts.files.design = "2027-09-13T08:00:00Z";
   return facts;
 }
 
 export function atBuild(): Facts {
   const facts = atPlan();
-  facts.files.architecture = "2027-01-04T08:00:00Z";
-  facts.files.security = "2027-01-05T08:00:00Z";
+  facts.files.architecture = "2027-09-14T08:00:00Z";
+  facts.files.security = "2027-09-15T08:00:00Z";
   return facts;
 }
 
 export function atTest(): Facts {
   const facts = atBuild();
-  for (const ticket of specTicketsIn(facts)) close(ticket, "2027-01-06T08:00:00Z");
-  close(issue(facts, 19), "2027-01-08T08:00:00Z");
-  facts.files.verification = "2027-01-07T08:00:00Z";
+  for (const ticket of specTicketsIn(facts)) close(ticket, "2027-09-16T08:00:00Z");
+  close(issue(facts, 19), "2027-09-18T08:00:00Z");
+  facts.files.verification = "2027-09-17T08:00:00Z";
   return facts;
 }
 
@@ -52,7 +53,7 @@ export function acceptance(number: number, closedAt: string | null): Issue {
     ...issue(recorded(), SPEC),
     number,
     labels: ["acceptance"],
-    openedAt: "2027-01-08T09:00:00Z",
+    openedAt: "2027-09-18T09:00:00Z",
     open: closedAt === null,
     closedAt,
   };
@@ -60,7 +61,7 @@ export function acceptance(number: number, closedAt: string | null): Issue {
 
 export function atShip(): Facts {
   const facts = atTest();
-  facts.issues.push(acceptance(30, "2027-01-09T08:00:00Z"));
+  facts.issues.push(acceptance(30, "2027-09-19T08:00:00Z"));
   return facts;
 }
 
@@ -70,6 +71,6 @@ export function release(publishedAt: string): Release {
 
 export function atImprove(): Facts {
   const facts = atShip();
-  facts.releases = [release("2027-01-10T08:00:00Z")];
+  facts.releases = [release("2027-09-20T08:00:00Z")];
   return facts;
 }

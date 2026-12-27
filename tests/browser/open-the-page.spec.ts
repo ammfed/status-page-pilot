@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { atImprove } from "../facts/states.ts";
 import { expect, PRODUCTION, STAGING, test } from "./site.ts";
 
 for (const [place, address] of [
@@ -30,18 +31,33 @@ test("a tool finds no accessibility fault", async ({ open }) => {
   // The wall of the steps is a pseudo element. It stands beside the text, but axe would skip that
   // text and call its contrast undecided. So nothing undecided may remain either.
   const checks = { "color-contrast": { options: { ignorePseudo: true } } };
-  const options = { rules: {}, checks };
+  const options = { rules: { "target-size": { enabled: true } }, checks };
   const { violations, incomplete } = await new AxeBuilder({ page }).options(options).analyze();
   expect(violations).toEqual([]);
   expect(incomplete).toEqual([]);
 });
 
-test("the page never scrolls sideways", async ({ open }) => {
-  const page = await open();
-  for (const width of [320, page.viewportSize()?.width ?? 0]) {
+test("with every step dated, no text leaves its place and nothing scrolls sideways", async ({
+  open,
+}) => {
+  const page = await open({ facts: atImprove() });
+  // 1100 is the narrowest page with the eight steps side by side.
+  for (const width of [320, 390, 1099, 1100, 1136, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await page.evaluate("document.documentElement.scrollWidth")).toBeLessThanOrEqual(width);
+    const tooWide =
+      await page.evaluate(`[document.documentElement, ...document.querySelectorAll("li")]
+      .filter((element) => element.scrollWidth > element.clientWidth)
+      .map((element) => element.textContent.trim())`);
+    expect(tooWide, `at ${width} pixels`).toEqual([]);
   }
+});
+
+test("a date stands on one line where the page has the usual width", async ({ open }) => {
+  const page = await open({ facts: atImprove() });
+  const height = await page.evaluate(
+    `document.querySelector("time").getBoundingClientRect().height`,
+  );
+  expect(height).toBeLessThan(30);
 });
 
 test("a name that holds HTML shows as plain text", async ({ open }) => {

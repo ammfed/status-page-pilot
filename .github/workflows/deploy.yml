@@ -1,0 +1,106 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The branch, tag or commit to deploy
+        required: true
+      environment:
+        description: Where to deploy it
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+
+# Staging and production share the branch gh-pages, so two deploys never run at once.
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - name: Name the commit
+        id: commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # This job may write, so it runs no package and no code of the project.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    environment:
+      name: ${{ inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+    env:
+      TARGET: ${{ inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+      COMMIT: ${{ needs.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Publish to the branch gh-pages
+        run: |
+          # Each branch adds only the paths of its own target, so neither can change the other one.
+          if [ "$TARGET" = "production" ]; then
+            find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name staging -exec rm -rf {} +
+            cp -R site/. pages/
+            touch pages/.nojekyll
+            git -C pages add --all -- . ':(exclude)staging'
+          else
+            rm -rf pages/staging
+            mkdir pages/staging
+            cp -R site/. pages/staging/
+            git -C pages add --all -- staging
+          fi
+          git -C pages config user.name "github-actions[bot]"
+          git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C pages commit --allow-empty -m "deploy $COMMIT to $TARGET"
+          git -C pages push origin gh-pages
+      - name: Wait until the address serves this page
+        timeout-minutes: 10
+        run: |
+          address="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
+          if [ "$TARGET" = "staging" ]; then address="${address}staging/"; fi
+          # The question mark part passes by the copy that GitHub Pages keeps for ten minutes.
+          until curl --fail --silent --show-error "$address?$COMMIT-$GITHUB_RUN_ID-$SECONDS" | cmp --silent - site/index.html; do
+            sleep 10
+          done
+          echo "Deployed to $address" >> "$GITHUB_STEP_SUMMARY"

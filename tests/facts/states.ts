@@ -74,3 +74,31 @@ export function atImprove(): Facts {
   facts.releases = [release("2027-09-20T08:00:00Z")];
   return facts;
 }
+
+export const QUESTIONS = [
+  "Which decisions belong on the page?",
+  "What does the page look like?",
+  "Where is the page hosted?",
+  "How does the page get its data, and how often?",
+  "What does the page say about movement?",
+];
+
+/** A question that a builder put to the stakeholder. */
+export function decision(number: number, title: string, openedAt: string): Issue {
+  return {
+    ...issue(recorded(), SPEC),
+    number,
+    title,
+    labels: ["ready-for-human"],
+    openedAt,
+  };
+}
+
+/** So many questions wait, numbered from 40. Each one was opened a day after the one before it. */
+export function withDecisions(facts: Facts, count: number): Facts {
+  const waiting = QUESTIONS.slice(0, count).map((title, index) =>
+    decision(40 + index, title, `2027-10-0${index + 1}T08:00:00Z`),
+  );
+  facts.issues.push(...waiting);
+  return facts;
+}

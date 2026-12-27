@@ -60,8 +60,8 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 | No parts are planned yet | A lower plan with only the dashed outer line. In it the sentence about the product, large, and "Step 4, Plan, names its parts." In the place of the count stands "No parts planned yet" | `<path>` |
 | Movement | The word as a fact, with the date of the last finished part under it. Stuck stands in white on `ink` | `<path>` |
 | Nothing is finished yet | "Nothing finished yet" in the place of the word, because the three words need a finished piece of work | `<path>` |
-| Decisions wait | A panel in `ink`, the strongest call on the page: the count, each question, and a white button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `<path>` |
-| Nothing waits | "Nothing waits for you" in a white panel with a thin line, with no button. When a release exists, the panel holds it, with the button "Open the product" | `<path>` |
+| Decisions wait | A panel in `ink`, the strongest call on the page: the count, each question, and a white button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `src/page/decisions.ts`, and `.panel` and `.decisions` in `src/page/styles.css` |
+| Nothing waits | "Nothing waits for you" in a white panel with a thin line, with no button. When a release exists, the panel holds it, with the button "Open the product" | `waitingPanel` in `src/page/decisions.ts` and `releasePanel` in `src/page/release.ts`, and `.panel.quiet` in `src/page/styles.css` |
 | The facts are older than 24 hours | A note in `ink` at the top end beside the count, and above everything on a phone, with the date of the reading | `<path>` |
 | The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `src/page/steps.ts`, and `.steps` in `src/page/styles.css` |
 | A list, such as finished parts | Rows with a thin line between them, the title at the start and the date at the end, newest first | `<path>` |

@@ -1,13 +1,16 @@
 import type { Config } from "../config.ts";
 import type { Status } from "../status/status.ts";
+import { decisionsSection, waitingPanel } from "./decisions.ts";
 import { html } from "./html.ts";
+import { releaseSection } from "./release.ts";
 import { currentStep, stepsSection } from "./steps.ts";
 
 const POLICY =
   "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'";
 
 /** The whole page. Its links to its own files are relative, because it is served from two paths. */
-export function pageOf({ name, summary }: Config, status: Status): string {
+export function pageOf(config: Config, status: Status): string {
+  const { name, summary } = config;
   const step = currentStep(status);
   return html`<!doctype html>
 <html lang="en">
@@ -31,9 +34,12 @@ export function pageOf({ name, summary }: Config, status: Status): string {
 <h2>${step.title}</h2>
 <p>${step.line}</p>
 </section>
+${waitingPanel(config, status)}
 </div>
 <div class="below">
+${decisionsSection(config, status)}
 ${stepsSection(status)}
+${releaseSection(config, status)}
 </div>
 </main>
 </body>

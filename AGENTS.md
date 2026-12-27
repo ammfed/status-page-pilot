@@ -36,6 +36,7 @@ When the shared record and a ticket disagree, name the difference in the pull re
 - The main branch takes changes only through a pull request with passing checks, merged by squash. Once the pipeline exists, each merge deploys to staging, so the main branch must always work.
 - A new issue goes on the board with a phase, as `docs/agents/board.md` shows, because the board is where stakeholders look for it. The spec issue carries the label `spec`, which is how the skills find it.
 - A stakeholder with no GitHub account decides through a builder. The builder posts the stakeholder's words on the issue, with the name and the date, so that the decision has a record.
+- Set the label `ready-for-human` on an issue when work waits for a stakeholder's answer, and write its title as the question. The status page shows each open issue with this label to the stakeholders as a decision: the title is the question, and the button "Answer" opens the issue. Remove the label when the answer stands on the issue, or close the issue, so that the page stops asking. An open issue with the label `acceptance` shows in the same way and needs no second label. The page shows only an issue that a builder wrote, so put an outsider's question into an issue of your own.
 
 ## Checks
 

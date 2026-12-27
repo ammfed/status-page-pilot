@@ -17,7 +17,7 @@ const config: Config = {
   product: "https://ammfed.github.io/status-page-pilot/",
 };
 
-type Site = { facts?: Facts; config?: Partial<Config>; address?: string };
+export type Site = { facts?: Facts; config?: Partial<Config>; address?: string };
 
 /** `open` builds the page from facts with the real program and opens it as the host serves it. */
 export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
@@ -38,5 +38,30 @@ export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
     await rm(folder, { recursive: true });
   },
 });
+
+type Reached = { name: string; outline: string; width: number; height: number; top: number };
+
+/** Walks through the whole page with the Tab key, and tells what it reached inside `within`. */
+export async function focusOrder(page: Page, within: string): Promise<Reached[]> {
+  const reached: Reached[] = [];
+  const stops = await page.locator("a, button, [tabindex]").count();
+  for (let stop = 0; stop < stops; stop++) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(`{
+      const { activeElement: element, scrollingElement: scroll } = document;
+      const { width, height, top } = element.getBoundingClientRect();
+      const { outlineColor, outlineStyle, outlineWidth } = getComputedStyle(element);
+      element.closest(${JSON.stringify(within)}) && {
+        name: element.ariaLabel ?? element.textContent,
+        outline: [outlineColor, outlineStyle, outlineWidth].join(" "),
+        width,
+        height,
+        top: top + scroll.scrollTop,
+      };
+    }`);
+    if (at) reached.push(at as Reached);
+  }
+  return reached;
+}
 
 export { expect } from "@playwright/test";

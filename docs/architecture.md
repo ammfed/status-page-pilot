@@ -49,7 +49,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts`. The tests of `github.ts` are in `reading.test.ts` |
 | A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it |
 | Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
-| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild` |
+| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, and `with<What>` for facts that are added to one of them, such as `withDecisions` |
 
 ## How a slice is built
 
@@ -59,6 +59,7 @@ A slice adds one fact to the page: the call in Reading, the field in `Facts`, th
 - **Validation** happens where data enters: the configuration in `src/config.ts`, GitHub's answers in Reading. Later code trusts the types.
 - **Logging** is one line for each run: the project, the time and the number of facts. The run's page on GitHub keeps it.
 - **Configuration** is `status.config.json`. The program takes no other setting except the token `GITHUB_TOKEN`.
+- **A link to GitHub** is built in Page from the `repository` of the configuration and a number that Status gives, as `src/page/decisions.ts` does. No address from GitHub's answers is written into the page.
 
 Reference slice: the step of the project (#12). Follow it from end to end:
 

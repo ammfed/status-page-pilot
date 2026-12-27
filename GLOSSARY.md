@@ -21,7 +21,7 @@ One of the eight steps of the zero-to-one workflow that a project moves through,
 _Avoid_: Stage, milestone, sprint
 
 **Piece of work**:
-One item on the project's board that someone builds or decides.
+One item of the project that someone builds or decides. It is finished when its issue is closed.
 _Avoid_: Issue, ticket, card, task
 
 **Decision**:
@@ -35,3 +35,7 @@ _Avoid_: Deployment, tag, version drop
 **Reading**:
 The moment at which the page's data was taken from GitHub.
 _Avoid_: Sync, fetch, refresh time
+
+**Movement**:
+One word that says how long ago the last piece of work was finished: Moving for 7 days or less, Slow for 8 to 14 days, Stuck for more than 14 days.
+_Avoid_: Health, velocity, activity, progress

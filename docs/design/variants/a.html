@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status page pilot: where the project stands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--land:#E3EAE0;--travelled:#14483F;--unbuilt:#F6F9F3;--ink:#14211D;--quiet:#465650;--notice:#FFD257;--wrong:#9B2318;--road:30px;--edge:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--land);color:var(--ink);font:400 17px/1.45 Overpass,"Trebuchet MS",sans-serif;overflow-wrap:break-word}
+ol,ul{list-style:none}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.quiet{color:var(--quiet)}
+.small{font-size:15px}
+.nw{white-space:nowrap}
+header,.examples,footer{padding-inline:var(--edge)}
+header{padding-block:18px 14px}
+h1{font-size:19px;font-weight:800;line-height:1.3}
+h3{font-size:22px;font-weight:700;line-height:1.2}
+
+/* The road, phone: it runs down the left side */
+.behind,.ahead{position:relative;padding:0 var(--edge) 0 calc(var(--edge) + var(--road) + 18px)}
+.behind::before,.ahead::before{content:"";position:absolute;left:var(--edge);width:var(--road);top:0;bottom:0}
+.behind::before{background:var(--travelled)}
+.ahead::before{background:var(--unbuilt);border:2px dashed var(--ink);border-block:0}
+.behind li.phase{padding-bottom:12px}
+.behind .for{display:none}
+.finished{padding-bottom:18px}
+summary{cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:.2em;padding-block:4px}
+.finished h4{font-size:17px;font-weight:800;margin-top:10px}
+.work li{padding-top:12px}
+.work b{display:block;line-height:1.3}
+
+/* The square: the place where the project stands */
+.here{background:var(--travelled);color:#fff;padding:24px var(--edge) var(--edge)}
+.here :focus-visible{outline-color:#fff}
+.here .notice :focus-visible{outline-color:var(--ink)}
+.here h3{font-size:clamp(54px,17.4vw,100px);font-weight:800;line-height:1;letter-spacing:-.035em;margin:4px 0 6px -.04em}
+.movement{margin-top:20px}
+.movement strong{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.movement span{display:block}
+.movement .date{font-size:24px;font-weight:700;line-height:1.25}
+.notice{background:var(--notice);color:var(--ink);padding:18px 20px 18px;margin-top:22px}
+.notice h4{font-size:17px;font-weight:700}
+.notice .q{font-size:25px;font-weight:800;line-height:1.15;margin:4px 0 8px}
+.notice a{display:inline-block;font-weight:800;margin-top:8px;padding-block:2px}
+.progress{margin-top:18px}
+.progress h4{font-size:17px;font-weight:800}
+
+.ahead{padding-top:26px}
+.ahead .phase{padding-bottom:24px;position:relative}
+/* A line across the road marks where each phase begins */
+.ahead .phase::before{content:"";position:absolute;z-index:1;top:12px;left:calc(-18px - var(--road));width:var(--road);border-top:2px solid var(--ink)}
+.ahead .hang{margin-top:10px;padding-top:9px;border-top:2px solid var(--ink)}
+.hang h4{font-size:17px;font-weight:800}
+footer{padding-block:28px 40px}
+
+.examples{background:#fff;padding-block:32px 44px}
+.examples h2{font-size:22px;font-weight:800;line-height:1.2}
+.examples h3{font-size:17px;font-weight:800;margin-bottom:12px}
+.ex{border-top:2px solid var(--ink);padding-top:12px;margin-top:28px}
+.ex .sq{background:var(--travelled);color:#fff;padding:18px 20px;margin-bottom:12px}
+.ex .movement{margin:0}
+.ex .movement .date{font-size:19px}
+.stuck strong{background:#fff;color:var(--wrong);width:max-content;padding:5px 10px 1px;margin-bottom:8px}
+.warn{border-left:8px solid var(--wrong);padding:4px 0 4px 14px}
+.warn b{color:var(--wrong);display:block}
+.ex .rel{border:2px dashed var(--ink);border-block:0;border-right:0;padding-left:18px}
+.ex .rel a{font-weight:800;display:inline-block;margin-top:8px}
+.many li{padding-top:5px}
+.many h4{font-size:17px;margin-top:14px}
+.many h4:first-of-type{margin-top:0}
+
+@media (min-width:1000px){
+ :root{--road:58px;--edge:40px;--drop:62px}
+ body>*{--gut:max(var(--edge),calc((100vw - 1280px)/2 + var(--edge)))}
+ header,.examples,footer{padding-inline:var(--gut)}
+ header{display:flex;justify-content:space-between;align-items:baseline;gap:40px;padding-block:24px 20px}
+ header>div{display:flex;gap:16px;align-items:baseline}
+ h1{white-space:nowrap}
+ main{display:grid;grid-template-columns:344px 1fr 340px;padding-inline:var(--gut)}
+ .behind,.ahead{padding:var(--drop) 0 0}
+ .behind::before{left:0;right:0;width:auto;top:var(--drop);bottom:auto;height:var(--road)}
+ .behind ol.phases{display:grid;grid-template-columns:1fr 1fr;position:relative}
+ .behind li.phase{padding:0 14px 0 0}
+ .behind li.phase h3{height:var(--road);display:flex;align-items:center;color:#fff;padding:5px 0 0 16px;margin-right:-14px}
+ .behind li.phase+li h3{border-left:2px solid var(--land)}
+ .behind li.phase p{padding-left:16px}
+ .behind li.phase:first-child p{padding-left:0}
+ .behind li.phase .date{padding-top:12px}
+ .behind .date .nw{display:block}
+ .behind .for{display:block;margin-top:4px}
+ .finished{padding:22px 32px 0 0}
+ .here{padding:26px 32px 32px;align-self:start}
+ .here .notice{margin-inline:0}
+
+ /* The road ahead leaves the square and turns down */
+ .ahead::before,.ahead::after{content:"";position:absolute;left:0;bottom:0;border:2px dashed var(--ink);border-left:0;border-bottom:0}
+ .ahead::before{top:var(--drop);width:88px;border-radius:0 88px 0 0;background:var(--unbuilt)}
+ .ahead::after{top:calc(var(--drop) + var(--road));width:30px;border-radius:0 30px 0 0;background:var(--land)}
+ .ahead ol{padding:14px 0 0 110px}
+ .ahead{align-self:start}
+ .ahead .phase{padding-bottom:22px}
+ .ahead .phase::before{left:-80px}
+ .ahead .phase:first-child::before{display:none}
+ footer{padding-block:44px 48px}
+ .exs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
+ .wide{grid-column:1/-1}
+ .many{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 32px}
+}
+/* On a wide page the finished work is always open. Old browsers keep the fold. */
+@supports selector(::details-content){@media (min-width:1000px){
+ .finished summary{display:none}
+ .finished details::details-content{content-visibility:visible;height:auto;display:block}
+}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Status page pilot</h1>
+ <p class="quiet small">A page that tells the stakeholders of a software project where it stands.</p></div>
+ <p class="quiet small">Read on 27 December 2026 at 19:15 UTC.</p>
+</header>
+<main>
+ <section class="behind">
+  <h2 class="vh">The phases behind</h2>
+  <ol class="phases">
+   <li class="phase"><h3>Set up</h3><p class="small date">Finished <span class="nw">27 December 2026</span></p><p class="small quiet for">The project gets its place to work and its rules.</p></li>
+   <li class="phase"><h3>Research</h3><p class="small date">Finished <span class="nw">27 December 2026</span></p><p class="small quiet for">The problem is written down and accepted.</p></li>
+  </ol>
+  <div class="finished">
+   <details>
+    <summary>Finished pieces of work</summary>
+    <h4>Work finished on 27 December 2026</h4>
+    <ul class="work">
+     <li><b>What does the page say about movement?</b> One word from the date of the last finished piece of work: Moving, Slow or Stuck.</li>
+     <li><b>How does the page know the phase the project is in?</b> From the facts in the project itself. No secret is needed.</li>
+     <li><b>How does the page get its data, and how often?</b> A scheduled run reads the project every hour and publishes the result with the page.</li>
+     <li><b>Where is the page hosted?</b> On the service that also keeps the project, at no cost.</li>
+     <li><b>Which data of the project and its board can a program read, and with which sign-in?</b> Everything in the project is readable with no sign-in. The board's own values need a personal key.</li>
+     <li><b>What can the free plan do for the page and its scheduled runs?</b> It serves a finished page free, and an approval before each publication works.</li>
+    </ul>
+   </details>
+  </div>
+ </section>
+
+ <section class="here" id="here">
+  <h2 class="vh">The phase now</h2>
+  <p>The project is here, third of eight phases</p>
+  <h3>Prototype</h3>
+  <p>The open questions are decided, and the look is chosen.</p>
+  <p class="movement"><strong>Moving</strong> <span>The last piece of work was finished on</span> <span class="date">27 December 2026</span></p>
+  <div class="notice">
+   <h4>Waits for a stakeholder</h4>
+   <p class="q">What does the page look like?</p>
+   <p>The stakeholder chooses one of three variants.</p>
+   <a href="https://github.com/ammfed/status-page-pilot/issues/9">Open this decision</a>
+  </div>
+  <div class="progress">
+   <h4>In progress</h4>
+   <p>What does the page look like? Started 27 December 2026.</p>
+  </div>
+ </section>
+
+ <section class="ahead">
+  <h2 class="vh">The phases ahead</h2>
+  <ol start="4">
+   <li class="phase"><h3>Plan</h3><p class="small quiet">The work is described and cut into pieces.</p>
+    <div class="hang"><h4>Comes next</h4><p>Nothing is cut into pieces yet. That happens here, once the look is chosen.</p></div></li>
+   <li class="phase"><h3>Build</h3><p class="small quiet">The pieces are built and checked, one by one.</p></li>
+   <li class="phase"><h3>Test</h3><p class="small quiet">The whole product is checked against what was asked.</p></li>
+   <li class="phase"><h3>Ship</h3><p class="small quiet">The accepted version goes out as a release.</p>
+    <div class="hang"><h4>Release</h4><p>None yet. The first release goes out here.</p></div></li>
+   <li class="phase"><h3>Improve</h3><p class="small quiet">What was learned changes the next round.</p></li>
+  </ol>
+ </section>
+</main>
+<footer><p class="small">For builders: <a href="https://github.com/ammfed/status-page-pilot">the project on GitHub</a></p></footer>
+
+<aside class="examples" aria-labelledby="ex">
+ <h2 id="ex">Examples of other states</h2>
+ <p>These are not the state of this project. They show how the same page looks on another day.</p>
+ <div class="exs">
+  <section class="ex"><h3>Example: movement is Slow or Stuck</h3>
+   <div class="sq"><p class="movement"><strong>Slow</strong> <span>The last piece of work was finished on</span> <span class="date">17 December 2026</span></p></div>
+   <div class="sq"><p class="movement stuck"><strong>Stuck</strong> <span>The last piece of work was finished on</span> <span class="date">7 December 2026</span></p></div>
+  </section>
+  <section class="ex"><h3>Example: the reading is old</h3>
+   <div class="warn"><b>Warning: this page may be out of date.</b><p>Read on 25 December 2026 at 19:15 UTC. That is more than 24 hours ago.</p></div>
+   <p class="small quiet" style="margin-top:12px">This takes the place of the reading at the top of the page.</p>
+  </section>
+  <section class="ex"><h3>Example: a release exists, at Ship</h3>
+   <div class="rel"><p><b>Name of the release</b></p><p>Released on 27 December 2026</p><p>First line of the notes.<br>Second line of the notes.<br>Third line of the notes.</p><a href="#ex">Open the product</a></div>
+  </section>
+  <section class="ex wide"><h3>Example: twenty finished pieces of work, and five that come next</h3>
+   <div class="many">
+    <div><h4>Finished, at the phases behind</h4><ul><li>Piece of work 20</li><li>Piece of work 19</li><li>Piece of work 18</li><li>Piece of work 17</li><li>Piece of work 16</li><li>Piece of work 15</li></ul></div>
+    <div><details><summary>Earlier finished pieces of work</summary><ul><li>Piece of work 14</li><li>Piece of work 13</li><li>Piece of work 12</li><li>Piece of work 11</li><li>Piece of work 10</li><li>Piece of work 9</li><li>Piece of work 8</li><li>Piece of work 7</li><li>Piece of work 6</li><li>Piece of work 5</li><li>Piece of work 4</li><li>Piece of work 3</li><li>Piece of work 2</li><li>Piece of work 1</li></ul></details></div>
+    <div><h4>Comes next, at the phases ahead</h4><ul><li>Piece of work 21</li><li>Piece of work 22</li><li>Piece of work 23</li><li>Piece of work 24</li><li>Piece of work 25</li></ul></div>
+   </div>
+  </section>
+ </div>
+</aside>
+</body>
+</html>

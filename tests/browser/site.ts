@@ -6,6 +6,7 @@ import { writeSite } from "../../src/build.ts";
 import type { Config } from "../../src/config.ts";
 import type { Facts } from "../../src/reading/facts.ts";
 import { recorded } from "../facts/recorded.ts";
+import { READ_AT } from "../facts/states.ts";
 
 export const PRODUCTION = "https://site.example/status-page-pilot/";
 export const STAGING = `${PRODUCTION}staging/`;
@@ -17,14 +18,29 @@ const config: Config = {
   product: "https://ammfed.github.io/status-page-pilot/",
 };
 
-type Site = { facts?: Facts; config?: Partial<Config>; address?: string };
+type Site = {
+  facts?: Facts;
+  config?: Partial<Config>;
+  address?: string;
+  readAt?: string;
+  /** The time on the reader's clock when the page opens. The same as `readAt` when left out. */
+  openedAt?: string;
+};
 
 /** `open` builds the page from facts with the real program and opens it as the host serves it. */
 export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
   open: async ({ page }, use) => {
     const folder = await mkdtemp(join(tmpdir(), "site-"));
-    await use(async ({ facts = recorded(), config: changes, address = PRODUCTION } = {}) => {
-      await writeSite(folder, { ...config, ...changes }, facts);
+    await use(async (site = {}) => {
+      const {
+        facts = recorded(),
+        address = PRODUCTION,
+        readAt = READ_AT,
+        openedAt = readAt,
+      } = site;
+      await writeSite(folder, { ...config, ...site.config }, facts, readAt);
+      // Before the page opens, as the documentation of Playwright asks. Time runs on from there.
+      await page.clock.install({ time: new Date(openedAt) });
       await page.route("**/*", (route) => {
         const url = route.request().url();
         if (!url.startsWith(address)) return route.abort();

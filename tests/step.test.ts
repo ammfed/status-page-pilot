@@ -13,6 +13,7 @@ import {
   brief,
   close,
   issue,
+  READ_AT,
   release,
   reopen,
   SPEC,
@@ -20,12 +21,13 @@ import {
 } from "./facts/states.ts";
 
 const currentStep = (facts: Facts) =>
-  statusOf(facts).steps.findIndex((step) => step.state === "now") + 1;
+  statusOf(facts, READ_AT).steps.findIndex((step) => step.state === "now") + 1;
 
-const finishedOn = (facts: Facts, step: number) => statusOf(facts).steps[step - 1]?.finishedOn;
+const finishedOn = (facts: Facts, step: number) =>
+  statusOf(facts, READ_AT).steps[step - 1]?.finishedOn;
 
 test("the recorded project is at step 3, with the days of the first two steps", () => {
-  assert.deepEqual(statusOf(recorded()).steps, [
+  assert.deepEqual(statusOf(recorded(), READ_AT).steps, [
     { state: "finished", finishedOn: "2026-12-27" },
     { state: "finished", finishedOn: "2026-12-27" },
     { state: "now", finishedOn: null },
@@ -38,7 +40,7 @@ test("the recorded project is at step 3, with the days of the first two steps", 
 });
 
 test("a finished step has the day of the last fact that it needed", () => {
-  const steps = statusOf(atImprove()).steps;
+  const steps = statusOf(atImprove(), READ_AT).steps;
   assert.deepEqual(
     steps.map((step) => step.finishedOn),
     [
@@ -142,7 +144,7 @@ for (const [step, when, start, change] of cases) {
 test("a later sign that holds does not finish a step before its turn", () => {
   const facts = atImprove();
   facts.files.design = null;
-  assert.deepEqual(statusOf(facts).steps[3], { state: "later", finishedOn: null });
+  assert.deepEqual(statusOf(facts, READ_AT).steps[3], { state: "later", finishedOn: null });
 });
 
 test("a second round of work is judged by its own spec", () => {

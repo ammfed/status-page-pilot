@@ -5,6 +5,9 @@ import { recorded } from "./recorded.ts";
 /** The number of the spec in the recorded facts. */
 export const SPEC = 11;
 
+/** A reading on the day after the last finished piece of work of the recorded facts. */
+export const READ_AT = "2026-12-28T14:15:00Z";
+
 export function issue(facts: Facts, number: number): Issue {
   const found = facts.issues.find((each) => each.number === number);
   assert.ok(found, `The recorded facts have no issue ${number}`);

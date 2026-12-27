@@ -37,6 +37,7 @@
   --heading: 2rem;
   --fact: 1.8125rem;
   --fact-text: 1.125rem;
+  --stuck: 2.75rem;
 }
 
 *,
@@ -117,6 +118,53 @@ header p {
   margin-block-start: 0.35rem;
   font-size: var(--fact-text);
   line-height: 1.3;
+}
+
+/* Movement: the word Stuck stands large, in white on ink. The ink is as high as its letters need. */
+.stuck h2 {
+  font-size: var(--stuck);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stuck span {
+  padding-inline: 0.28em;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.movement time,
+.old time {
+  display: inline-block;
+}
+
+/* The time of the reading, under the facts. */
+.read-at {
+  margin-block-start: 1rem;
+  color: var(--quiet);
+  font-size: 1.0625rem;
+}
+
+/* The note for old facts: at the top end of the header, and above everything on a phone. */
+.old {
+  order: 1;
+  flex: none;
+  align-self: flex-start;
+  margin-inline-start: auto;
+  /* The same place in a header that is a grid, as the design has it. */
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 0.7rem 1.1rem 0.8rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.old strong {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 700;
 }
 
 .below {
@@ -204,6 +252,7 @@ header p {
     --heading: 1.625rem;
     --fact: 1.375rem;
     --fact-text: 1rem;
+    --stuck: 1.75rem;
   }
 
   .screen,
@@ -226,6 +275,11 @@ header p {
   .fact p {
     margin-block-start: 0.15rem;
     line-height: 1.25;
+  }
+
+  .old {
+    margin-block: 0 1rem;
+    padding: 0.55rem 0.85rem 0.65rem;
   }
 
   .below {

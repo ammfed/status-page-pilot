@@ -40,6 +40,16 @@ When the shared record and a ticket disagree, name the difference in the pull re
 ## Checks
 
 - While you work, run the tests for what you changed. Run the full suite once before the pull request, so that the pipeline's run of it brings no surprise.
+
+  | Command                                       | What it does                                                      |
+  | --------------------------------------------- | ----------------------------------------------------------------- |
+  | `npm run check`                               | Everything below except the build. The pipeline runs this command |
+  | `npm run lint`, `npx biome check --write`     | Lint and format, and the same with repair                         |
+  | `npm run types`                               | Type check                                                        |
+  | `npm test`, `node --test tests/step.test.ts`  | Rules and readings, and one file of them                          |
+  | `npm run test:browser`                        | The finished page in Chrome, at phone and laptop width            |
+  | `GITHUB_TOKEN=$(gh auth token) npm run build` | The page with the real facts, in `dist/`                          |
+
 - Do what the ticket asks, so that the pull request stays small enough to review. List other work you noticed at the end of the pull request, for a new ticket.
 - A risky change (stored data, sign-in, payments, deletion) gets as much checking as it needs, because a mistake there is hard to undo. Say in the pull request what you checked, so that the reviewer can judge it.
 - A review runs in a clean session that reads the change, the ticket and the shared record. The session that wrote the code judges it too kindly.

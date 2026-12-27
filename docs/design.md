@@ -38,7 +38,7 @@ Type: Sofia Sans for everything, under the SIL Open Font License, served from th
 
 Sizes and spaces are in rem, and the size of 1 rem grows with the window (`clamp(16px, min(1.25vw, 2vh), 44px)` on a laptop), so that a large screen in a meeting shows the same page, larger. Corner radius: none, because a wall has none.
 
-The tokens live in code at `<path, filled in by the first ticket that builds a screen>`. Use them by name, because a value typed by hand drifts.
+The tokens live in code at `src/page/styles.css`. Use them by name, because a value typed by hand drifts.
 
 ## Layout rules
 
@@ -63,7 +63,7 @@ The tokens live in code at `<path, filled in by the first ticket that builds a s
 | Decisions wait | A panel in `ink`, the strongest call on the page: the count, each question, and a white button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `<path>` |
 | Nothing waits | "Nothing waits for you" in a white panel with a thin line, with no button. When a release exists, the panel holds it, with the button "Open the product" | `<path>` |
 | The facts are older than 24 hours | A note in `ink` at the top end beside the count, and above everything on a phone, with the date of the reading | `<path>` |
-| The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `<path>` |
+| The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `src/page/steps.ts`, and `.steps` in `src/page/styles.css` |
 | A list, such as finished parts | Rows with a thin line between them, the title at the start and the date at the end, newest first | `<path>` |
 
 When a ticket needs a pattern that is not here, build it in the spirit of the rules above. `AGENTS.md` says where a new pattern is recorded.

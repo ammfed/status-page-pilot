@@ -24,39 +24,49 @@ flowchart LR
 
 ## Parts and their boundaries
 
-- **Reading** (`src/reading/`) owns every call to GitHub. It returns `Facts`, a plain structure with no GitHub words that the other parts would need to know. It fails when any answer is missing, because half of the facts would show a wrong status.
-- **Status** (`src/status/`) owns every rule of the spec. It is a pure function from `Facts` and the time of the reading to `Status`, which is what the page says. It calls nothing and reads no clock.
-- **Page** (`src/page/`) owns the words and the look. It turns `Status` into HTML and CSS, and knows no rule about the project. Every text from GitHub passes through `escape` here.
-- **Program** (`src/build.ts`) joins the parts, writes `dist/`, and is the only file that reads the clock, the environment and the disk.
+- **Reading** (`src/reading/`) owns every call to GitHub and every file path and text form that the workflow uses, such as the `Accepted by` line of the brief. It returns `Facts`, a plain structure with no GitHub words that the other parts would need to know, and with no user name. It fails when any answer is missing, because half of the facts would show a wrong status.
+- **Status** (`src/status/`) owns every rule of the spec. It is a pure function from `Facts` and the time of the reading to `Status`, which is what the page says. It calls nothing and reads no clock. No rule needs the time yet, so the first one that does adds it as the second argument of `statusOf`.
+- **Page** (`src/page/`) owns the words and the look. It turns `Status` into HTML and CSS, and knows no rule about the project. The page is written only with the `html` tag of `src/page/html.ts`, which passes every text through `escape`, so a section cannot forget it.
+- **Program** (`src/build.ts`) joins the parts, writes `dist/`, and is the only file under `src/` that reads the clock, the environment and the disk.
 
-Calls go one way: Program calls Reading, Status and Page. These three do not import each other's functions, only the types `Facts` and `Status`.
+Calls go one way: Program calls Reading, Status and Page. These three do not import each other's functions, only the types `Facts` and `Status`. All of them may use `src/problem.ts` and the type `Config`.
 
 ## Data
 
-`Facts` holds the repository's files that serve as signs, its issues with their labels, dates and parents, and its published releases. `Status` holds the parts, the step, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
+`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it, and `statusOf` hands only those issues to the rules. `Status` holds what each section of the page says. It holds the steps now, and each later ticket adds its own field: the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
 
 ## Where code goes
 
 | Kind of code | Folder | Named like |
 | --- | --- | --- |
-| A call to GitHub | `src/reading/` | `github.ts` holds the calls, `facts.ts` the type |
-| A rule | `src/status/` | one file for each fact on the page: `step.ts`, `movement.ts` |
-| A section of the page | `src/page/` | one file for each section: `steps.ts`, `parts.ts` |
+| A call to GitHub, and the reading of a text such as the brief | `src/reading/` | `github.ts` holds the calls, `facts.ts` the type |
+| A rule | `src/status/` | one file for each fact on the page: `step.ts`, `movement.ts`. `status.ts` holds the type `Status` and joins the rules |
+| Which issues belong to the map, the spec and the acceptance | `src/status/work.ts` | one function for each group. Every rule uses these |
+| A section of the page, with its words | `src/page/` | one file for each section: `steps.ts`, `parts.ts`. `page.ts` holds the frame and puts the sections in order |
+| Words that several sections use, such as a date | `src/page/words.ts` | `<what>InWords` |
 | Colors, sizes, spaces | `src/page/styles.css` | custom properties with the token names of `docs/design.md` |
-| A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts` |
-| A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts` |
-| Recorded facts for tests | `tests/facts/` | `<project>-<state>.json` |
+| A file that the page loads, such as a typeface or a picture | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/` |
+| A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts`. The tests of `github.ts` are in `reading.test.ts` |
+| A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it |
+| Recorded facts for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` and read by `recorded.ts` |
 
 ## How a slice is built
 
 A slice adds one fact to the page: the call in Reading, the field in `Facts`, the rule in Status, the section in Page, and a test at each end. Conventions:
 
-- **Errors** stop the run with one sentence that says what is wrong and what to correct. A run that stops publishes nothing, so the last good page stays.
+- **Errors** that a builder can correct are a `Problem` (`src/problem.ts`). It stops the run with one sentence that says what is wrong and what to correct. Any other error is a defect and shows its stack. A run that stops publishes nothing, so the last good page stays.
 - **Validation** happens where data enters: the configuration in `src/config.ts`, GitHub's answers in Reading. Later code trusts the types.
 - **Logging** is one line for each run: the project, the time and the number of facts. The run's page on GitHub keeps it.
 - **Configuration** is `status.config.json`. The program takes no other setting except the token `GITHUB_TOKEN`.
 
-Reference slice: filled in by the first ticket.
+Reference slice: the step of the project (#12). Follow it from end to end:
+
+1. `src/reading/github.ts` and `facts.ts` read the facts and check every field as it comes in. `tests/reading.test.ts` replaces the network with answers in the form of GitHub's, and has one test for each refused or incomplete answer.
+2. `src/status/step.ts` holds the table of signs, one function for each sign, and `status.ts` puts the result in `Status`. `tests/step.test.ts` starts from the recorded facts, changes one fact in a copy, and has a table of cases with typed results.
+3. `src/page/steps.ts` turns that field of `Status` into words and HTML. `tests/browser/read-the-step.spec.ts` reads the finished page as a reader does, at both widths.
+4. `tests/browser/open-the-page.spec.ts` checks what is true for the whole page: accessibility, its own files only, no sideways scroll and hostile text. A new state of the page is added there.
+
+Record the facts again only when a test needs another state of a real project: `GITHUB_TOKEN=$(gh auth token) node tests/facts/record.ts <state>`. An existing file stays as it is, because tests hold its values. A state that no real project has is made inside the test, by changing the copy that `recorded()` returns.
 
 ## Tests
 
@@ -65,15 +75,17 @@ Reference slice: filled in by the first ticket.
 | Rules and readings, with Node's test runner | Each rule of the spec at its edges, and a refused or incomplete answer of GitHub | `npm test` |
 | The finished page, with Playwright and axe | A reader finds each fact by its words, at phone and laptop width, with the keyboard, and with no accessibility fault that a tool can find | `npm run test:browser` |
 
-`npm run check` runs lint, types and both kinds. The pipeline runs the same command.
+`npm run check` runs lint, types and both kinds. The pipeline runs the same command, and then builds the page once with the real facts. A builder's computer uses the installed Chrome. The pipeline uses the browser that belongs to Playwright.
 
 ## Environments
 
 | Environment | Address | Deployed by |
 | --- | --- | --- |
 | Local | `dist/index.html` | `npm run build` |
-| Staging | https://ammfed.github.io/status-page-pilot/staging/ | filled in by the pipeline |
-| Production | https://ammfed.github.io/status-page-pilot/ | filled in by the pipeline |
+| Staging | https://ammfed.github.io/status-page-pilot/staging/ | `.github/workflows/deploy.yml`, on each merge to the main branch |
+| Production | https://ammfed.github.io/status-page-pilot/ | `.github/workflows/deploy.yml`, on a version tag or by hand, after approval |
+
+One job builds with read access. A second job, which runs no package, puts the finished files on the branch `gh-pages`: staging changes only `staging/`, and production changes everything except `staging/`. The page uses relative links only, because it is served from both paths.
 
 ## Quality needs
 

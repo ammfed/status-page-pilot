@@ -6,7 +6,7 @@ A status page that shows the stakeholders of a software project where it stands,
 
 This project follows the zero-to-one workflow, version 0.1.0. The `onboard` skill names the current phase and the next step.
 
-- Board: <link, added when the board exists>
+- Board: https://github.com/users/ammfed/projects/13
 - Brief: `docs/brief.md`
 
 ## The shared record

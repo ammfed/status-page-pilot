@@ -17,9 +17,9 @@ on:
 permissions:
   contents: read
 
-# Staging and production share the branch gh-pages, so two deploys never run at once.
+# One group for each target, because a release that waits for approval must not hold back staging.
 concurrency:
-  group: deploy-pages
+  group: deploy-${{ inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
   cancel-in-progress: false
 
 jobs:
@@ -93,7 +93,12 @@ jobs:
           git -C pages config user.name "github-actions[bot]"
           git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C pages commit --allow-empty -m "deploy $COMMIT to $TARGET"
-          git -C pages push origin gh-pages
+          # The other target may have published since the checkout. The paths never overlap, so a rebase is safe.
+          for _ in 1 2 3 4 5; do
+            if git -C pages push origin gh-pages; then exit 0; fi
+            git -C pages pull --rebase origin gh-pages
+          done
+          exit 1
       - name: Wait until the address serves this page
         timeout-minutes: 10
         run: |

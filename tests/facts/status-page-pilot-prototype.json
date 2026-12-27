@@ -1,0 +1,291 @@
+{
+  "files": {
+    "issueTracker": "2026-12-27T17:41:03Z",
+    "design": null,
+    "architecture": null,
+    "security": null,
+    "verification": null
+  },
+  "brief": {
+    "addedAt": "2026-12-27T19:11:50Z",
+    "acceptedOn": "2026-12-27",
+    "map": 2,
+    "hasScreen": true
+  },
+  "issues": [
+    {
+      "number": 2,
+      "title": "Map: the first version of the project status page",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:map"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T17:24:26Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": null,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/2"
+    },
+    {
+      "number": 3,
+      "title": "Which data of a public repository and its board can a program read, and with which sign-in?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:research"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:28Z",
+      "closedAt": "2026-12-27T17:34:05Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/3"
+    },
+    {
+      "number": 4,
+      "title": "What can GitHub Pages and scheduled GitHub Actions runs do for a public repository on the free plan?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:research"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:31Z",
+      "closedAt": "2026-12-27T17:31:09Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/4"
+    },
+    {
+      "number": 5,
+      "title": "Where is the page hosted?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:grilling"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:34Z",
+      "closedAt": "2026-12-27T19:12:50Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/5"
+    },
+    {
+      "number": 6,
+      "title": "How does the page get its data, and how often?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:grilling"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:37Z",
+      "closedAt": "2026-12-27T19:12:57Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/6"
+    },
+    {
+      "number": 7,
+      "title": "How does the page know the phase the project is in?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:grilling"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:39Z",
+      "closedAt": "2026-12-27T19:13:05Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/7"
+    },
+    {
+      "number": 8,
+      "title": "What does the page say about movement?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:grilling"
+      ],
+      "open": false,
+      "closedAs": "completed",
+      "openedAt": "2026-12-27T17:24:42Z",
+      "closedAt": "2026-12-27T19:13:12Z",
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/8"
+    },
+    {
+      "number": 9,
+      "title": "What does the page look like?",
+      "forTheReader": null,
+      "labels": [
+        "wayfinder:prototype"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T17:24:45Z",
+      "closedAt": null,
+      "assigned": true,
+      "parent": 2,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/9"
+    },
+    {
+      "number": 11,
+      "title": "Spec: the first version of the project status page",
+      "forTheReader": null,
+      "labels": [
+        "spec",
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:09Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": null,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/11"
+    },
+    {
+      "number": 12,
+      "title": "See how far the project is",
+      "forTheReader": "Eight steps, with the current one marked.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:11Z",
+      "closedAt": null,
+      "assigned": true,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/12"
+    },
+    {
+      "number": 13,
+      "title": "See whether the project is moving",
+      "forTheReader": "One word: Moving, Slow or Stuck.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:14Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/13"
+    },
+    {
+      "number": 14,
+      "title": "See what works and what comes next",
+      "forTheReader": "This plan, with a room for each part.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:17Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/14"
+    },
+    {
+      "number": 15,
+      "title": "See each decision that waits for you",
+      "forTheReader": "Each question, with a button to answer it.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:20Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/15"
+    },
+    {
+      "number": 16,
+      "title": "Open the newest release",
+      "forTheReader": "The version, its date and a link.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:23Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/16"
+    },
+    {
+      "number": 17,
+      "title": "Know how fresh the facts are",
+      "forTheReader": "The time of the last reading, and a warning when it is old.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:26Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/17"
+    },
+    {
+      "number": 18,
+      "title": "Read the page on any device",
+      "forTheReader": "Phone, laptop or the screen in a meeting room.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:29Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/18"
+    },
+    {
+      "number": 19,
+      "title": "Set the page up for another project",
+      "forTheReader": "One file to change.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "open": true,
+      "closedAs": null,
+      "openedAt": "2026-12-27T20:32:34Z",
+      "closedAt": null,
+      "assigned": false,
+      "parent": 11,
+      "byBuilder": true,
+      "link": "https://github.com/ammfed/status-page-pilot/issues/19"
+    }
+  ],
+  "releases": []
+}

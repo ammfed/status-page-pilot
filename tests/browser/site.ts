@@ -31,6 +31,8 @@ export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
         return route.fulfill({ path: join(folder, url.slice(address.length) || "index.html") });
       });
       await page.goto(address);
+      // The typeface can arrive after the first paint, and text in a stand-in typeface is wider.
+      await page.evaluate(`document.fonts.load('1rem "Sofia Sans"', document.body.innerText)`);
       return page;
     });
     await rm(folder, { recursive: true });

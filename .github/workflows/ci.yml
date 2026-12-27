@@ -1,8 +1,7 @@
 name: ci
+# The workflow deploy runs the same checks on each merge, before it publishes.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read

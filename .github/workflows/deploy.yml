@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: The branch, tag or commit to deploy
+        description: The branch, tag or commit to deploy. Production takes a version tag only
         required: true
       environment:
         description: Where to deploy it
@@ -25,16 +25,26 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: read
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
     steps:
+      - name: Refuse production without a version tag
+        if: inputs.environment == 'production'
+        run: |
+          case "$REF" in
+            v*) ;;
+            *) echo "::error::Production takes a version tag such as v1.0.0, not $REF"; exit 1 ;;
+          esac
+        env:
+          REF: ${{ inputs.ref }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          # With refs/tags/ in front, a branch of the same name or a missing tag stops the run here.
+          ref: ${{ inputs.environment == 'production' && format('refs/tags/{0}', inputs.ref) || inputs.ref || github.sha }}
           persist-credentials: false
       - name: Name the commit
         id: commit
@@ -44,6 +54,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Install
         run: npm ci
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Lint, types, tests and accessibility
+        run: npm run check
       - name: Build
         run: npm run build
         env:
@@ -99,13 +113,25 @@ jobs:
             git -C pages pull --rebase origin gh-pages
           done
           exit 1
-      - name: Wait until the address serves this page
+      - name: Wait until the address serves every published file
         timeout-minutes: 10
+        working-directory: site
         run: |
           address="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
           if [ "$TARGET" = "staging" ]; then address="${address}staging/"; fi
-          # The question mark part passes by the copy that GitHub Pages keeps for ten minutes.
-          until curl --fail --silent --show-error "$address?$COMMIT-$GITHUB_RUN_ID-$SECONDS" | cmp --silent - site/index.html; do
+          first_difference() {
+            find . -type f -printf '%P\n' | while read -r file; do
+              # The question mark part passes by the copy that GitHub Pages keeps for ten minutes.
+              curl --fail --silent --max-time 10 "$address$file?$GITHUB_RUN_ID-$SECONDS" | cmp --silent - "$file" && continue
+              echo "$file"
+              break
+            done
+          }
+          while different=$(first_difference); [ -n "$different" ]; do
+            if [ "$SECONDS" -gt 480 ]; then
+              echo "::error::After 8 minutes $address$different is not the published file"
+              exit 1
+            fi
             sleep 10
           done
           echo "Deployed to $address" >> "$GITHUB_STEP_SUMMARY"

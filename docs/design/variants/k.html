@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&amp;display=swap">
 <style>
-:root{--ground:#f2f5fa;--ink:#0e1b37;--slate:#46536f;--blue:#1a44ac;--sky:#dfe8fb;--orange:#e8690b;--pale:#ffe6d1;--line:#66759a}
+:root{--ground:#f2f5fa;--ink:#0e1b37;--slate:#46536f;--blue:#1a44ac;--sky:#dfe8fb;--orange:#de6206;--pale:#ffe6d1;--line:#66759a}
 *,::before{box-sizing:border-box}
 html{font-size:clamp(16px,min(1.25vw,2vh),44px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:"Sofia Sans",system-ui,sans-serif;font-size:1.125rem;line-height:1.35}
@@ -13,6 +13,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .screen,.below{width:min(75rem,100% - 5rem);margin-inline:auto}
 .screen{padding-block:1.7rem 1.4rem;display:flex;flex-direction:column}
 .top{display:grid;grid-template-columns:1fr auto;align-items:start;margin-block-end:1rem}
+.who,.how{grid-column:1}
 .who{display:flex;align-items:baseline;gap:1rem}
 .name{font-size:1.875rem;font-weight:750;line-height:1.1;letter-spacing:-.016em}
 .what{font-size:1.3125rem;line-height:1.25}
@@ -31,10 +32,10 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .room .t{font-size:calc(var(--fs)*var(--u));font-weight:650;line-height:1.14;letter-spacing:-.008em}
 .room .g{margin-block-start:.3em}
 .room .s{font-size:calc(var(--fw)*var(--u));line-height:1.25;font-weight:600;margin-block-start:auto;padding-block-start:.2em}
-.works{color:#fff}.works .g{color:var(--sky)}.now .s{font-weight:750}.plan:not(.many) .now .s{font-size:calc(var(--fw)*1.18*var(--u))}
+.works{color:#fff}.works .g{color:var(--sky)}.now .s{font-weight:750}.room.now .s{margin-block:0 .3em;padding:0}.many .now .s{margin-block-end:3px}.plan:not(.many) .now .s{font-size:calc(var(--fw)*1.18*var(--u))}
 .later,.later .t{color:var(--slate)}.later .s{font-weight:450}
-.wall{fill:var(--ink)}.ground{fill:var(--ground)}.floor.works{fill:var(--blue)}.floor.now{fill:var(--pale);stroke:var(--orange);stroke-width:4}
-.line{stroke:var(--ink);stroke-width:2}.dash{stroke:var(--line);stroke-width:2}
+.wall{fill:var(--ink);shape-rendering:crispEdges}.ground{fill:var(--ground)}.floor.works{fill:var(--blue)}.floor.now{fill:var(--pale)}.edge{fill:var(--orange)}
+.dash{stroke:var(--line);stroke-width:2}
 
 .facts{order:1;display:grid;grid-template-columns:1fr 1fr 35rem;gap:2rem;margin-block-start:1.25rem;align-items:baseline}
 .f{font-size:1.8125rem;font-weight:750;line-height:1.05;letter-spacing:-.014em}
@@ -57,17 +58,17 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .below{padding-block:3.25rem 2.5rem}
 .below h2{font-size:2rem;font-weight:750;letter-spacing:-.016em;line-height:1.1}
 .steps{display:grid;grid-template-columns:repeat(8,1fr);margin-block:1.4rem 3.75rem}
-.steps li{position:relative;padding-block-start:1.75rem;padding-inline-end:1.75rem;color:var(--ink)}
+.steps li{position:relative;padding-block-start:1.75rem;padding-inline-end:1.25rem;color:var(--ink)}
 .steps li::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:.875rem;background:var(--ink)}
 .steps .now::before{background:var(--orange);border:1.5px solid var(--ink);border-inline:0}
 .steps .later::before{background:repeating-linear-gradient(90deg,var(--line) 0 9px,transparent 9px 15px) top/100% 1.5px no-repeat,repeating-linear-gradient(90deg,var(--line) 0 9px,transparent 9px 15px) bottom/100% 1.5px no-repeat}
 .steps h3{font-size:1.3125rem;font-weight:700;line-height:1.15}
-.steps p{font-size:1.0625rem;line-height:1.3;margin-block-start:.3rem}
+.steps p{font-size:1rem;line-height:1.3;margin-block-start:.3rem}
 .steps .s{color:var(--slate)}.steps .now .s{color:var(--ink)}
 .two{display:grid;grid-template-columns:7fr 4fr;gap:5rem}
 .list{margin-block-start:.9rem}
 .list li{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding-block:.65rem;border-block-start:1.5px solid var(--ink)}
-.list b{display:block;font-size:1.25rem;font-weight:650;line-height:1.2}.list span{white-space:nowrap}
+.list div{text-wrap:balance}.list b{display:block;font-size:1.25rem;font-weight:650;line-height:1.2}.list span{white-space:nowrap}
 .rel p{font-size:1.25rem;margin-block-start:.9rem}
 .foot{margin-block-start:3.5rem;display:flex;justify-content:space-between;gap:1rem;color:var(--slate);font-size:1.0625rem}
 
@@ -87,8 +88,9 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
  .plan.many{--fs:16!important;--fw:14.5!important;--py:9!important;--px:13!important}
  .room .g{margin-block-start:.15em}
  .many .room{flex-direction:row;justify-content:space-between;gap:.6em}.many .room .s{margin:0;padding:0;white-space:nowrap;line-height:1.4}
+ .many .now{flex-direction:column;justify-content:flex-start;gap:0}.many .now .s{line-height:1.25;margin-block-end:3px}
  .plan:not(.many) .now .s{font-size:calc(var(--fw)*1.08*var(--u))}
- .dash,.line{stroke-width:1.5}.floor.now{stroke-width:3}
+ .dash{stroke-width:1.5}
  .plot{padding:0 1.5rem}.plot p{font-size:1.125rem}.plot .big{font-size:1.625rem}
  .old{padding:.55rem .85rem .65rem;margin-block-end:1rem}
  .below{padding-block:2rem}.below h2{font-size:1.625rem}
@@ -107,31 +109,31 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 <div class="who"><h1 class="name">Status page pilot</h1><p class="what">A page that shows where a software project stands.</p></div>
 <div class="how"><h2 class="count">5 of 8 parts work</h2><p class="next">1 is being made now, 2 come later</p></div></header>
 <div class="facts"><div class=""><h2 class="f">Moving</h2><p>Last part finished on 28&nbsp;December&nbsp;2026</p></div>
-<div class=""><h2 class="f">Step 5 of 8: Build</h2><p>The first release comes at step&nbsp;7,&nbsp;Ship.</p></div>
+<div class=""><h2 class="f">Step&nbsp;5&nbsp;of&nbsp;8: Build</h2><p>The first release comes at step&nbsp;7,&nbsp;Ship.</p></div>
 <div class="panel solo"><div><h2 class="f">1 decision waits for you</h2><p>Which decisions belong on the page?</p></div><a class="go" href="https://github.com/ammfed/status-page-pilot">Answer</a></div></div>
-<div class="plan" style="--h:408;--ph:810;--fs:24;--fx:18.5;--fw:16.5;--py:17;--px:20"><svg class="w" viewBox="0 0 1200 408" aria-hidden="true" focusable="false"><rect class="floor now" x="681" y="4" width="209" height="233"/><path class="line" d="M677 1H893"/><path class="dash" d="M893 1H1199" stroke-dasharray="8 5.55"/><path class="dash" d="M898 407H1199" stroke-dasharray="8 5.32"/><path class="line" d="M893 1V204"/><path class="line" d="M893 204V241"/><path class="dash" d="M1199 1V204" stroke-dasharray="8 5.93"/><path class="dash" d="M1199 204V407" stroke-dasharray="8 5.93"/><path class="dash" d="M893 204H1199" stroke-dasharray="8 5.55"/><rect class="wall" x="0" y="0" width="456" height="146"/><rect class="wall" x="0" y="138" width="235" height="270"/><rect class="wall" x="227" y="138" width="229" height="270"/><rect class="wall" x="448" y="0" width="228" height="250"/><rect class="wall" x="448" y="242" width="449" height="166"/><rect class="ground" x="14" y="14" width="434" height="124"/><rect class="floor works" x="17" y="17" width="428" height="118"/><rect class="ground" x="14" y="146" width="213" height="248"/><rect class="floor works" x="17" y="149" width="207" height="242"/><rect class="ground" x="235" y="146" width="213" height="248"/><rect class="floor works" x="238" y="149" width="207" height="242"/><rect class="ground" x="456" y="14" width="212" height="228"/><rect class="floor works" x="459" y="17" width="206" height="222"/><rect class="ground" x="456" y="250" width="433" height="144"/><rect class="floor works" x="459" y="253" width="427" height="138"/><rect class="ground" x="167" y="135" width="40" height="14"/><rect class="floor works" x="170" y="134" width="34" height="16"/><rect class="ground" x="224" y="284" width="14" height="40"/><rect class="floor works" x="223" y="287" width="16" height="34"/><rect class="ground" x="445" y="174" width="14" height="40"/><rect class="floor works" x="444" y="177" width="16" height="34"/><rect class="ground" x="608" y="239" width="40" height="14"/><rect class="floor works" x="611" y="238" width="34" height="16"/><rect class="ground" x="0" y="78" width="14" height="40"/></svg><svg class="p" viewBox="0 0 358 810" aria-hidden="true" focusable="false"><rect class="floor now" x="185.5" y="298.5" width="169" height="170"/><path class="dash" d="M1 602V701" stroke-dasharray="5 3.55"/><path class="dash" d="M1 701V809" stroke-dasharray="5 3.58"/><path class="line" d="M357 296V471"/><path class="dash" d="M357 602V701" stroke-dasharray="5 3.55"/><path class="dash" d="M357 701V809" stroke-dasharray="5 3.58"/><path class="dash" d="M1 701H357" stroke-dasharray="5 3.56"/><path class="dash" d="M1 809H357" stroke-dasharray="5 3.56"/><rect class="wall" x="0" y="0" width="358" height="112"/><rect class="wall" x="0" y="106" width="182" height="189"/><rect class="wall" x="176" y="106" width="182" height="189"/><rect class="wall" x="0" y="289" width="182" height="189"/><rect class="wall" x="0" y="472" width="358" height="129"/><rect class="ground" x="9" y="9" width="340" height="97"/><rect class="floor works" x="11" y="11" width="336" height="93"/><rect class="ground" x="9" y="112" width="167" height="177"/><rect class="floor works" x="11" y="114" width="163" height="173"/><rect class="ground" x="182" y="112" width="167" height="177"/><rect class="floor works" x="184" y="114" width="163" height="173"/><rect class="ground" x="9" y="295" width="167" height="177"/><rect class="floor works" x="11" y="297" width="163" height="173"/><rect class="ground" x="9" y="478" width="340" height="117"/><rect class="floor works" x="11" y="480" width="336" height="113"/><rect class="ground" x="309" y="0" width="28" height="9"/></svg>
+<div class="plan" style="--h:428;--ph:810;--fs:24;--fx:18.5;--fw:16.5;--py:17;--px:20"><svg class="w" viewBox="0 0 1200 428" aria-hidden="true" focusable="false"><path class="dash" d="M897 1H1200" stroke-dasharray="8 5.41"/><path class="dash" d="M897 427H1200" stroke-dasharray="8 5.41"/><path class="dash" d="M1199 0V215" stroke-dasharray="8 5.80"/><path class="dash" d="M1199 213V428" stroke-dasharray="8 5.80"/><path class="dash" d="M897 214H1200" stroke-dasharray="8 5.41"/><rect class="wall" x="0" y="0" width="456" height="153"/><rect class="wall" x="0" y="145" width="235" height="283"/><rect class="wall" x="227" y="145" width="229" height="283"/><rect class="wall" x="448" y="0" width="228" height="270"/><rect class="wall" x="668" y="0" width="229" height="270"/><rect class="wall" x="448" y="262" width="449" height="166"/><rect class="ground" x="14" y="14" width="434" height="131"/><rect class="floor works" x="17" y="17" width="428" height="125"/><rect class="ground" x="14" y="153" width="213" height="261"/><rect class="floor works" x="17" y="156" width="207" height="255"/><rect class="ground" x="235" y="153" width="213" height="261"/><rect class="floor works" x="238" y="156" width="207" height="255"/><rect class="ground" x="456" y="14" width="212" height="248"/><rect class="floor works" x="459" y="17" width="206" height="242"/><rect class="edge" x="676" y="14" width="213" height="248"/><rect class="floor now" x="679" y="17" width="207" height="242"/><rect class="ground" x="456" y="270" width="433" height="144"/><rect class="floor works" x="459" y="273" width="427" height="138"/><rect class="ground" x="167" y="142" width="40" height="14"/><rect class="floor works" x="170" y="141" width="34" height="16"/><rect class="ground" x="224" y="304" width="14" height="40"/><rect class="floor works" x="223" y="307" width="16" height="34"/><rect class="ground" x="445" y="187" width="14" height="40"/><rect class="floor works" x="444" y="190" width="16" height="34"/><rect class="ground" x="608" y="259" width="40" height="14"/><rect class="floor works" x="611" y="258" width="34" height="16"/><rect class="ground" x="0" y="85" width="17" height="40"/><rect class="floor works" x="0" y="88" width="18" height="34"/></svg><svg class="p" viewBox="0 0 358 810" aria-hidden="true" focusable="false"><path class="dash" d="M1 601V701.75" stroke-dasharray="5 3.70"/><path class="dash" d="M1 700.25V809.75" stroke-dasharray="5 3.71"/><path class="dash" d="M357 601V701.75" stroke-dasharray="5 3.70"/><path class="dash" d="M357 700.25V809.75" stroke-dasharray="5 3.71"/><path class="dash" d="M0.25 701H357.75" stroke-dasharray="5 3.60"/><path class="dash" d="M0.25 809H357.75" stroke-dasharray="5 3.60"/><rect class="wall" x="0" y="0" width="358" height="112"/><rect class="wall" x="0" y="106" width="182" height="189"/><rect class="wall" x="176" y="106" width="182" height="189"/><rect class="wall" x="0" y="289" width="182" height="189"/><rect class="wall" x="176" y="289" width="182" height="189"/><rect class="wall" x="0" y="472" width="358" height="129"/><rect class="ground" x="9" y="9" width="340" height="97"/><rect class="floor works" x="11" y="11" width="336" height="93"/><rect class="ground" x="9" y="112" width="167" height="177"/><rect class="floor works" x="11" y="114" width="163" height="173"/><rect class="ground" x="182" y="112" width="167" height="177"/><rect class="floor works" x="184" y="114" width="163" height="173"/><rect class="ground" x="9" y="295" width="167" height="177"/><rect class="floor works" x="11" y="297" width="163" height="173"/><rect class="edge" x="182" y="295" width="167" height="177"/><rect class="floor now" x="184" y="297" width="163" height="173"/><rect class="ground" x="9" y="478" width="340" height="117"/><rect class="floor works" x="11" y="480" width="336" height="113"/><rect class="ground" x="0" y="64" width="11" height="28"/><rect class="floor works" x="0" y="66" width="12" height="24"/></svg>
 <ol>
-<li class="room works" style="--x:14;--y:14;--w:434;--d:124;--qx:9;--qy:9;--qw:340;--qd:97"><p class="t">See how far the project is</p><p class="g">Eight steps, with the current one marked.</p><p class="s">Works since 27&nbsp;December&nbsp;2026</p></li>
-<li class="room works" style="--x:14;--y:146;--w:213;--d:248;--qx:9;--qy:112;--qw:167;--qd:177"><p class="t">See whether the project is moving</p><p class="g">One word: Moving, Slow or Stuck.</p><p class="s">Works since 27&nbsp;December&nbsp;2026</p></li>
-<li class="room works" style="--x:235;--y:146;--w:213;--d:248;--qx:182;--qy:112;--qw:167;--qd:177"><p class="t">See what works and what comes next</p><p class="g">This plan, with a room for each part.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
-<li class="room works" style="--x:456;--y:14;--w:212;--d:228;--qx:9;--qy:295;--qw:167;--qd:177"><p class="t">See each decision that waits for you</p><p class="g">Each question, with a button to answer it.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
-<li class="room now" style="--x:676;--y:14;--w:213;--d:228;--qx:182;--qy:295;--qw:167;--qd:177"><p class="t">Open the newest release</p><p class="g">The version, its date and a link.</p><p class="s">Being made now</p></li>
-<li class="room works" style="--x:456;--y:250;--w:433;--d:144;--qx:9;--qy:478;--qw:340;--qd:117"><p class="t">Know how fresh the facts are</p><p class="g">The time of the last reading, and a warning when it is old.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
-<li class="room later" style="--x:897;--y:14;--w:289;--d:186;--qx:9;--qy:601;--qw:340;--qd:97"><p class="t">Read the page on any device</p><p class="g">Phone, laptop or the screen in a meeting room.</p><p class="s">Comes later</p></li>
-<li class="room later" style="--x:897;--y:208;--w:289;--d:186;--qx:9;--qy:704;--qw:340;--qd:97"><p class="t">Set the page up for another project</p><p class="g">One file to change.</p><p class="s">Comes later</p></li>
+<li class="room works" style="--x:14;--y:14;--w:434;--d:131;--qx:9;--qy:9;--qw:340;--qd:97"><p class="t">See how far the project is</p><p class="g">Eight steps, with the current one marked.</p><p class="s">Works since 27&nbsp;December&nbsp;2026</p></li>
+<li class="room works" style="--x:14;--y:153;--w:213;--d:261;--qx:9;--qy:112;--qw:167;--qd:177"><p class="t">See whether the project is moving</p><p class="g">One word: Moving, Slow or Stuck.</p><p class="s">Works since 27&nbsp;December&nbsp;2026</p></li>
+<li class="room works" style="--x:235;--y:153;--w:213;--d:261;--qx:182;--qy:112;--qw:167;--qd:177"><p class="t">See what works and what comes next</p><p class="g">This plan, with a room for each part.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
+<li class="room works" style="--x:456;--y:14;--w:212;--d:248;--qx:9;--qy:295;--qw:167;--qd:177"><p class="t">See each decision that waits for you</p><p class="g">Each question, with a button to answer it.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
+<li class="room now" style="--x:676;--y:14;--w:213;--d:248;--qx:182;--qy:295;--qw:167;--qd:177"><p class="s">Being made now</p><p class="t">Open the newest release</p><p class="g">The version, its date and a link.</p></li>
+<li class="room works" style="--x:456;--y:270;--w:433;--d:144;--qx:9;--qy:478;--qw:340;--qd:117"><p class="t">Know how fresh the facts are</p><p class="g">The time of the last reading, and a warning when it is old.</p><p class="s">Works since 28&nbsp;December&nbsp;2026</p></li>
+<li class="room later" style="--x:897;--y:14;--w:289;--d:196;--qx:9;--qy:601;--qw:340;--qd:97"><p class="t">Read the page on any device</p><p class="g">Phone, laptop or the screen in a meeting room.</p><p class="s">Comes later</p></li>
+<li class="room later" style="--x:897;--y:218;--w:289;--d:196;--qx:9;--qy:704;--qw:340;--qd:97"><p class="t">Set the page up for another project</p><p class="g">One file to change.</p><p class="s">Comes later</p></li>
 </ol></div>
 <p class="read">Facts read: 28 December 2026 at 14:15 UTC</p><span class="fold" style="order:3"></span>
 </section>
 <div class="below">
 <section><h2>The eight steps to the finished product</h2>
-<ol class="steps"><li class="done"><h3>1. Set up</h3><p class="s">Finished</p><p>The team gets its workspace ready.</p></li>
-<li class="done"><h3>2. Research</h3><p class="s">Finished</p><p>The team writes down the problem to solve.</p></li>
-<li class="done"><h3>3. Prototype</h3><p class="s">Finished</p><p>The team tries ideas and chooses the look.</p></li>
-<li class="done"><h3>4. Plan</h3><p class="s">Finished</p><p>The team splits the work into parts.</p></li>
-<li class="now"><h3>5. Build</h3><p class="s">Being done now</p><p>The team makes the parts, one by one.</p></li>
-<li class="later"><h3>6. Test</h3><p class="s">Comes later</p><p>The team checks that everything works.</p></li>
-<li class="later"><h3>7. Ship</h3><p class="s">Comes later</p><p>The product goes live.</p></li>
-<li class="later"><h3>8. Improve</h3><p class="s">Comes later</p><p>The team learns and makes it better.</p></li></ol></section>
+<ol class="steps"><li class="done"><h3>1. Set up</h3><p class="s">Finished</p><p>The team gets its workspace&nbsp;ready.</p></li>
+<li class="done"><h3>2. Research</h3><p class="s">Finished</p><p>The team writes down the problem to&nbsp;solve.</p></li>
+<li class="done"><h3>3. Prototype</h3><p class="s">Finished</p><p>The team tries ideas and chooses the&nbsp;look.</p></li>
+<li class="done"><h3>4. Plan</h3><p class="s">Finished</p><p>The team splits the work into&nbsp;parts.</p></li>
+<li class="now"><h3>5. Build</h3><p class="s">Being done now</p><p>The team makes the parts, one by&nbsp;one.</p></li>
+<li class="later"><h3>6. Test</h3><p class="s">Comes later</p><p>The team checks that everything&nbsp;works.</p></li>
+<li class="later"><h3>7. Ship</h3><p class="s">Comes later</p><p>The product goes&nbsp;live.</p></li>
+<li class="later"><h3>8. Improve</h3><p class="s">Comes later</p><p>The team learns and makes it&nbsp;better.</p></li></ol></section>
 <div class="two"><section><h2>Finished parts, newest first</h2><ul class="list"><li><div><b>Know how fresh the facts are</b></div><span>28 December 2026</span></li><li><div><b>See each decision that waits for you</b></div><span>28 December 2026</span></li><li><div><b>See what works and what comes next</b></div><span>28 December 2026</span></li><li><div><b>See whether the project is moving</b></div><span>27 December 2026</span></li><li><div><b>See how far the project is</b></div><span>27 December 2026</span></li></ul></section>
 <section class="rel"><h2>Release</h2><p>No release yet. The first one comes at step&nbsp;7,&nbsp;Ship.</p><p><a href="https://ammfed.github.io/status-page-pilot/staging/">Try the unfinished product</a></p></section></div>
 <footer class="foot"><p>Facts read: 28 December 2026 at 14:15 UTC</p><p><a href="https://github.com/ammfed/status-page-pilot">For builders: this project on GitHub</a></p></footer></div></main>

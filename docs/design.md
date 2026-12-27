@@ -4,33 +4,36 @@ Comes from: `docs/design/brief.md` and the variant chosen on 28 December 2026 ([
 
 ## The memorable thing
 
-The product as the floor plan of one building. Each part of the product is a room. A part that works has solid walls and a blue floor. The part being made is an orange room with walls in outline. A part that comes later is a dashed line on the ground. So the three kinds of wall say "works", "being made" and "later" before a word is read. The plan appears once. Everything else is type on a quiet ground.
+The product as the floor plan of one building. Each part of the product is a room. A part that works has solid walls and a blue floor. The part being made has the same walls and a pale orange floor with an orange edge. A part that comes later is a dashed line on the ground. The plan appears once. Everything else is type on a quiet ground.
 
 ## Tokens
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `ground` | `#F2F5FA` | The page, windows, doors, the line of light between a wall and a floor |
-| `ink` | `#0E1B37` | Solid walls, text, buttons, the border of the panel, the bar for old facts, the ground of the word Stuck |
+| `ground` | `#F2F5FA` | The page, the front door, the line of light between a wall and a blue floor |
+| `ink` | `#0E1B37` | Solid walls, text, the panel for a waiting decision, the note for old facts, the ground of the word Stuck |
 | `works` | `#1A44AC` | The floor of a part that works, and the count |
 | `on-works` | `#DFE8FB` | The sentence on a blue floor |
-| `now` | `#FF9A4A` | Being made now, and nothing else: the room, and the current step in the list of steps |
+| `now` | `#DE6206` | Being made now, and nothing else: the edge of that room, and the current step in the list of steps |
+| `now-floor` | `#FFE6D1` | The floor of the room being made |
 | `quiet` | `#46536F` | Text of later parts, quiet lines |
 | `dash` | `#66759A` | Dashed walls |
-| `paper` | `#FFFFFF` | The panel for what waits, and titles on `works` and `ink` |
+| `paper` | `#FFFFFF` | Titles on `works` and `ink`, the button in the panel, the panel when nothing waits |
 
-The lowest text contrast is 6.92 to 1 (`on-works` on `works`). `now` is weak against `ground`, so an orange room always has an outline in `ink` and the words "Being made now".
+The lowest text contrast is 6.92 to 1 (`on-works` on `works`). No text is orange. `now` on `now-floor` reaches only 2.99 to 1, so the room being made always has solid walls in `ink` and the words "Being made now".
 
 Type: Sofia Sans for everything, under the SIL Open Font License, served from the product's own files.
 
 | Role | Laptop | Phone | Weight |
 | --- | --- | --- | --- |
-| Name, count | 46 px | 31 px | 750 |
-| What the product is, line under the count | 23 px | 18 px | 400 |
-| Fact, such as "Moving" | 29 px | 22 px | 750 |
+| Count, the largest text | 60 px | 40 px | 750 |
+| Name | 30 px | 24 px | 750 |
+| What the product is | 21 px | 18 px | 400 |
+| Line beside the count | 23 px | 18 px | 400 |
+| Fact, such as "Moving" | 29 px, Stuck 44 px | 22 px, Stuck 28 px | 750 |
 | Text of a fact | 18 px | 16 px | 400 |
 | Room title, with up to 3, 9, 12 or more parts | 34, 24, 22, 17.5 px | 18 px, 16 px with more than 12 | 650 |
-| Sentence in a room | 21, 17, 16.5 px, none | 15.5 px, none | 400 |
+| Sentence in a room | 21, 18.5, 17 px, none | 16 px, none | 400 |
 | State in a room | 19, 16.5, 16, 15 px | 15 px, 14.5 px with more than 12 | 600, being made 750 |
 
 Sizes and spaces are in rem, and the size of 1 rem grows with the window (`clamp(16px, min(1.25vw, 2vh), 44px)` on a laptop), so that a large screen in a meeting shows the same page, larger. Corner radius: none, because a wall has none.
@@ -39,12 +42,12 @@ The tokens live in code at `<path, filled in by the first ticket that builds a s
 
 ## Layout rules
 
-1. The order of importance is always: how much works, is it moving, what waits for the reader. The name stands at the start and the count at the end of the same line, because a reader needs both to understand the plan.
-2. On a laptop the plan has the full width. Under it stand movement, step and the panel for what waits, in that order, and then the time of the reading.
+1. The order of importance is always: how much works, is it moving, what waits for the reader. The name and the sentence about the product share the first line. The count stands under them, directly above the plan, because it is the title of the plan.
+2. On a laptop the plan has the full width. Under it stand movement, step and the panel for what waits, in that order and on one baseline, and then the time of the reading.
 3. Below 1100 px there is one column: name, count, movement and step side by side, the panel, then the plan. So a phone shows every answer above the first room.
 4. A room never moves. Its place follows from the order of the plan, and only its state changes, so that a reader who comes back finds it again.
 5. Every room has the same share of the floor, so that its size does not say that it is more important. Only a title that needs more lines changes this.
-6. In a room, the title and the sentence start at the top start corner, and the state stands on the bottom line.
+6. In a room, the title and the sentence start at the top start corner, and the state stands on the bottom line. Only "Being made now" stands above its title, so that nobody reads the title as a button.
 7. The first screen holds one picture and at most three facts. Lists stand below it.
 8. Sides come from logical properties, so that the layout mirrors for a language that is read from right to left.
 
@@ -52,14 +55,14 @@ The tokens live in code at `<path, filled in by the first ticket that builds a s
 
 | Need | Use | Where it is in code |
 | --- | --- | --- |
-| The parts of the product | The floor plan. `docs/design/variants/k.rooms.mjs` is the tested rule that gives rooms, walls, doors and windows for 1 to 30 parts. The text in the rooms is real text, and the drawing is hidden from a screen reader, which hears a list of parts with their states | `<path>` |
+| The parts of the product | The floor plan. `docs/design/variants/k.rooms.mjs` is the tested rule that gives rooms, walls and doors for 1 to 30 parts. A wall is solid when one of its two rooms works or is being made, and dashed when both come later. Doors join only rooms that both work, and the first room has the front door. A plan of more than 12 parts has no doors, and a phone shows only the front door. The text in the rooms is real text, and the drawing is hidden from a screen reader, which hears a list of parts with their states | `<path>` |
 | More than 12 parts | Rooms show title and state only, with the short words Works, Now and Later. A list "What each part gives you" stands first below the first screen | `<path>` |
-| No parts are planned yet | The outer wall as a dashed line, "The parts of the product appear here", and "No parts planned yet" in the place of the count | `<path>` |
+| No parts are planned yet | A lower plan with only the dashed outer line. In it the sentence about the product, large, and "Step 4, Plan, names its parts." In the place of the count stands "No parts planned yet" | `<path>` |
 | Movement | The word as a fact, with the date of the last finished part under it. Stuck stands in white on `ink` | `<path>` |
 | Nothing is finished yet | "Nothing finished yet" in the place of the word, because the three words need a finished piece of work | `<path>` |
-| Decisions wait | A white panel with a border in `ink`: the count, each question, and a button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `<path>` |
-| Nothing waits | "Nothing waits for you" in the panel, with no button. When a release exists, the panel holds it, with the button "Open the product" | `<path>` |
-| The facts are older than 24 hours | A bar in `ink` above everything, with the date of the reading | `<path>` |
+| Decisions wait | A panel in `ink`, the strongest call on the page: the count, each question, and a white button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `<path>` |
+| Nothing waits | "Nothing waits for you" in a white panel with a thin line, with no button. When a release exists, the panel holds it, with the button "Open the product" | `<path>` |
+| The facts are older than 24 hours | A note in `ink` at the top end beside the count, and above everything on a phone, with the date of the reading | `<path>` |
 | The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `<path>` |
 | A list, such as finished parts | Rows with a thin line between them, the title at the start and the date at the end, newest first | `<path>` |
 
@@ -83,7 +86,7 @@ The stakeholder scored the design before this one, a staircase beside the words,
 | Line | Score | Date |
 | --- | --- | --- |
 | Fit to the subject | 4 | 28 December 2026 |
-| Placement and hierarchy | 3 | 28 December 2026 |
+| Placement and hierarchy | 4 | 28 December 2026 |
 | Real content | 4 | 28 December 2026 |
 | Feel | 3 | 28 December 2026 |
 | Usefulness | 4 | 28 December 2026 |

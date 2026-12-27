@@ -13,17 +13,18 @@
   --mist: #F1F0F8;
   --indigo: #29297A;
   --turquoise: #2CC9BE;
-  --pale: #D4D6EC;
+  --pale: #C0C4E4;
+  --rule: #D4D6EC;
   --slate: #4E4F78;
   --white: #FFFFFF;
   --amber: #8A4B00;
-  --amber-ground: #FFF0D6;
   --red: #B3202C;
 
   --hero: max(600px, min(100svh, 62.5vw));
   --u: calc(var(--hero) / 100);
   --pad: clamp(20px, 4.4vw, 120px);
-  --tread: 6.25%;
+  --ground: 2.5%;   /* the ground line passes the stairs by this much at both ends */
+  --tread: 6.786%;  /* seven treads bring stair 8 to the middle of the ground line */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,81 +46,106 @@ svg { display: block; flex: none; }
 .quiet { color: var(--slate); }
 
 /* The staircase. The parent sets --row, --stair-pad and --label.
-   It stands on a ground line. The line passes stair 1 by one tread at both ends. */
+   It stands on a ground line. */
 .stairs { --gap: 3px; --mark: 1.15rem; display: flex; flex-direction: column-reverse; gap: var(--gap); font-size: var(--label); line-height: 1.2; border-block-end: 2px solid var(--indigo); }
 .stairs li {
   position: relative;
   display: flex; align-items: center; gap: .6em;
   height: var(--row);
-  margin-inline: calc(var(--i) * var(--tread)) var(--tread);
+  margin-inline: calc(var(--ground) + var(--i) * var(--tread)) var(--ground);
   padding-inline: var(--stair-pad);
   white-space: nowrap;
   background: var(--pale); color: var(--indigo);
 }
-.stairs li:nth-child(1) { --i: 1; } .stairs li:nth-child(2) { --i: 2; }
-.stairs li:nth-child(3) { --i: 3; } .stairs li:nth-child(4) { --i: 4; }
-.stairs li:nth-child(5) { --i: 5; } .stairs li:nth-child(6) { --i: 6; }
-.stairs li:nth-child(7) { --i: 7; } .stairs li:nth-child(8) { --i: 8; }
+.stairs li:nth-child(1) { --i: 0; } .stairs li:nth-child(2) { --i: 1; }
+.stairs li:nth-child(3) { --i: 2; } .stairs li:nth-child(4) { --i: 3; }
+.stairs li:nth-child(5) { --i: 4; } .stairs li:nth-child(6) { --i: 5; }
+.stairs li:nth-child(7) { --i: 6; } .stairs li:nth-child(8) { --i: 7; }
 .stairs .n { min-width: .7em; }
 .stairs b { font-weight: inherit; }
 .stairs .state { margin-inline-start: auto; display: flex; align-items: center; gap: .55em; font-size: var(--state, 1em); }
 .stairs svg { width: var(--mark); height: var(--mark); }
 .stairs .done { background: var(--indigo); color: var(--white); }
 .stairs .now { background: var(--turquoise); color: var(--indigo); font-weight: 600; }
-.stairs .next .state { color: var(--slate); }
-/* "Still to come" is written once. A line joins the marks of all pale stairs to it. */
-.stairs .next + .next::after {
-  content: ""; position: absolute;
-  inset-inline-end: calc(var(--stair-pad) + var(--mark) / 2 - 1px);
-  top: calc(50% + var(--mark) / 2);
-  width: 2px; height: calc(var(--row) + var(--gap) - var(--mark));
-  background: var(--slate);
-}
-
-/* First screen, laptop and larger. The words fill the left half, the stairs the right half.
+/* First screen, laptop and larger. --u is one hundredth of its height.
+   The words fill the left half, the stairs the right half.
    Both start at --drop (top of the large letters, top of stair 8)
-   and both end on the ground line (foot of the button, foot of stair 1). */
+   and both end on the ground line (foot of the button, foot of stair 1).
+   When the words need more room, they go on below the ground line. The staircase never moves. */
 .first {
-  display: grid; grid-template-columns: 1fr min(50%, var(--u) * 84); grid-template-rows: auto auto auto 1fr;
-  height: var(--hero); padding: calc(var(--u) * 5) var(--pad);
+  position: relative;
+  display: grid; grid-template-columns: 1fr min(50%, var(--u) * 92); grid-template-rows: auto auto auto 1fr; row-gap: calc(var(--u) * 3);
+  min-height: var(--hero); padding: calc(var(--u) * 5) var(--pad);
   background: var(--mist);
-  --drop: calc(var(--u) * 22.5);
-  --row: calc(var(--u) * 5.25);
+  --drop: calc(var(--u) * 20.5);
+  --row: calc(var(--u) * 5.75);
   --stair-pad: calc(var(--u) * 2);
   --label: max(1rem, calc(var(--u) * 2.5));
   --state: max(1rem, calc(var(--u) * 2.25));
+  --text: max(1rem, calc(var(--u) * 2.125));
 }
-.first .stairs { --gap: calc(var(--u) * .4); --mark: max(1rem, calc(var(--u) * 2.4)); grid-area: 1 / 2 / 4 / 3; align-self: end; margin-block-start: var(--drop); }
+.first .stairs { --gap: calc(var(--u) * .4); --mark: max(1rem, calc(var(--u) * 2.4)); grid-area: 1 / 2 / 4 / 3; align-self: start; margin-block-start: var(--drop); }
 .first .title { grid-area: 1 / 1; }
 .first h1 span { display: block; }
 .name { height: var(--drop); font-size: max(1.0625rem, calc(var(--u) * 2.5)); line-height: 1.4; }
 .big { font-size: calc(var(--u) * 13); line-height: 1; letter-spacing: -.035em; word-spacing: -.06em; margin-block-start: -.175em; margin-inline-start: -.045em; white-space: nowrap; }
+.pieces { font-size: var(--text); line-height: 1.5; margin-block-start: calc(var(--u) * 2.5); }
 .movement { grid-area: 2 / 1; align-self: center; }
 .waits { grid-area: 3 / 1; align-self: end; }
 .read { grid-area: 4 / 1 / 5 / 3; align-self: end; font-size: max(1rem, calc(var(--u) * 2)); line-height: 1.4; color: var(--slate); }
 .second { font-size: max(1.375rem, calc(var(--u) * 3.5)); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
-.small { font-size: max(1rem, calc(var(--u) * 2.125)); line-height: 1.5; margin-block-start: .3em; color: var(--slate); }
+.small { font-size: var(--text); line-height: 1.5; margin-block-start: .3em; color: var(--slate); }
 
-/* Stairs 7 and 8 are too short for one line when the project stands on them.
-   They grow and put the state under the name. At step 7 stair 8 does the same. */
+/* The current stair is too short for one line at step 8, and in a narrow window at step 7.
+   It grows and puts "The project is here" under the name. */
 @media (min-width: 1000px) {
-  .first .stairs :is(.now:nth-child(n+7), .now + .next:last-child) { height: calc(var(--row) * 1.6); display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; gap: .1em .6em; }
-  .first .stairs :is(.now:nth-child(n+7), .now + .next:last-child) .state { grid-column: 2; margin: 0; }
-  .first .stairs :is(.now:nth-child(n+7), .now + .next:last-child) svg { position: absolute; inset-inline-end: var(--stair-pad); top: calc(50% - var(--mark) / 2); }
+  .first .stairs .now:nth-child(8) { height: calc(var(--row) * 1.5); display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; gap: .1em .6em; }
+  .first .stairs .now:nth-child(8) .state { grid-column: 2; margin: 0; }
+  .first .stairs .now:nth-child(8) svg { position: absolute; inset-inline-end: var(--stair-pad); top: calc(50% - var(--mark) / 2); }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .first { --stair-pad: .75rem; --state: .9375rem; }
+  .first .stairs :is(.now:nth-child(7), .now + .next:last-child) { height: calc(var(--row) * 1.5); display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; gap: .1em .6em; }
+  .first .stairs :is(.now:nth-child(7), .now + .next:last-child) .state { grid-column: 2; margin: 0; }
+  .first .stairs .now:nth-child(7) svg { position: absolute; inset-inline-end: var(--stair-pad); top: calc(50% - var(--mark) / 2); }
+}
+/* A low window: smaller large letters, so that the lines under them keep their distance. */
+@media (min-width: 1000px) and (max-height: 699px), (min-width: 1000px) and (max-width: 1119px) {
+  .big { font-size: calc(var(--u) * 11.5); }
 }
 
 .move { display: flex; align-items: center; gap: .5em; }
 .move svg { width: .8em; height: .8em; }
-[dir="rtl"] .move svg, [dir="rtl"] .button svg { transform: scaleX(-1); }
+[dir="rtl"] .move svg { transform: scaleX(-1); }
 
 .button {
-  display: inline-flex; align-items: center; gap: .7em;
+  display: inline-block;
   margin-block-start: 1.1em; padding: .72em 1.15em;
-  font-size: max(1rem, calc(var(--u) * 2.125)); line-height: 1.3; font-weight: 600;
+  font-size: var(--text); line-height: 1.3; font-weight: 600;
   background: var(--turquoise); color: var(--indigo); text-decoration: none; border-radius: 4px;
 }
-.button svg { width: 1em; height: 1em; }
 .button:hover { background: var(--indigo); color: var(--white); }
+
+/* States of the first screen. g-states.html shows them. */
+.slow { color: var(--amber); } .stuck { color: var(--red); }
+/* Nothing waits: no button, so the text itself stands on the ground line. */
+.none { margin-block-end: -.28em; }
+/* Two or more decisions: at most three rows, each with its own button. */
+.asks { font-size: var(--text); line-height: 1.4; margin-block-start: .7em; padding-inline-end: calc(var(--u) * 5); }
+.asks li { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5em; align-items: center; }
+.asks li + li { margin-block-start: .5em; }
+.asks .button { margin: 0; padding: .35em .9em; }
+/* More than three: the first three stay, and the link to all of them stands across from the heading. */
+.more-asks { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1.5em; padding-inline-end: calc(var(--u) * 5); }
+.more-asks a { font-size: var(--text); line-height: 1.5; }
+/* Old data: a solid bar above the stairs, level with the name of the project. */
+.old { grid-area: 1 / 2; align-self: start; display: flex; align-items: center; gap: 1em; padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); font-size: var(--text); line-height: 1.4; background: var(--amber); color: var(--white); border-radius: 4px; }
+.old svg { width: 2em; height: 2em; }
+.old strong { display: block; font-weight: 600; }
+.old time { white-space: normal; }
+/* A release: the link to the running product, across from the name of the project. */
+.product { grid-area: 1 / 2; align-self: start; justify-self: end; font-size: var(--label); line-height: 1.4; font-weight: 600; }
+.old:has(+ .product) { margin-block-start: calc(var(--u) * 5.5); }
 
 /* Below the first screen. The page has four quarters. Text starts on the first quarter line,
    the ground of the staircase on the half line, stair 8 on the third quarter line. */
@@ -131,8 +157,8 @@ svg { display: block; flex: none; }
 .list { max-width: 62rem; }
 
 .steps li {
-  display: grid; grid-template-columns: 2.25rem 7.25rem 1fr max(17.75rem, min(33.333%, var(--u) * 42)); align-items: center;
-  padding-block: .95rem; border-block-end: 1px solid var(--pale);
+  display: grid; grid-template-columns: 2.25rem 7.25rem 1fr max(17.75rem, min(33.333%, var(--u) * 46)); align-items: center;
+  padding-block: .95rem; border-block-end: 1px solid var(--rule);
 }
 .steps li:first-child { padding-block-start: 0; }
 .steps li:last-child { border: 0; }
@@ -148,55 +174,42 @@ svg { display: block; flex: none; }
 .counts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .list li + li { margin-block-start: .7rem; }
 .list { margin-block-start: 1.1rem; color: var(--slate); }
-.end { margin-block-start: 5rem; margin-inline: var(--pad); padding-block-start: 1.5rem; border-block-start: 1px solid var(--pale); font-size: 1rem; color: var(--slate); }
+.end { margin-block-start: 5rem; margin-inline: var(--pad); padding-block-start: 1.5rem; border-block-start: 1px solid var(--rule); font-size: 1rem; color: var(--slate); }
 
-/* Examples of other states, for the review only */
-.examples { background: var(--mist); padding: 4.5rem var(--pad) 5rem; }
-.examples > h2 { font-size: 1.75rem; letter-spacing: -.01em; }
-.examples > p { margin-block-start: .5rem; color: var(--slate); }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-block-start: 2.5rem; }
-.ex { background: var(--white); padding: 1.75rem 2rem 2rem; min-width: 0; overflow: hidden; }
-.ex > h3 { font-size: 1rem; font-weight: 400; color: var(--slate); margin-block-end: 1.5rem; }
-.ex .second { font-size: 1.75rem; }
-.ex .small { font-size: 1rem; }
-.ex.wide { grid-column: 1 / -1; }
-.slow { color: var(--amber); } .stuck { color: var(--red); }
-.old { display: flex; gap: .8rem; background: var(--amber-ground); color: var(--amber); padding: 1rem 1.15rem; border-radius: 4px; line-height: 1.5rem; }
-.old svg { width: 1.5rem; height: 1.5rem; }
-.old time { white-space: normal; }
-.old strong { display: block; font-weight: 600; }
+/* The release section, when a release exists */
 .release p + p { margin-block-start: .6rem; }
-.release .second + p { margin-block-start: .3rem; }
+.release .second { font-size: 1.75rem; line-height: 1.5rem; }
 .release a { font-weight: 600; }
-.stage { font-size: 2.75rem; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
-.five { display: grid; grid-template-columns: 1fr 1fr; }
-.blocks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 15rem; margin-block: 1.5rem .8rem; }
-.blocks i { aspect-ratio: 1; background: var(--pale); }
-.blocks i:nth-child(-n+14) { background: var(--indigo); }
-.ex .stairs { --row: 2.125rem; --stair-pad: .875rem; --label: 1rem; }
-.ex:not(.wide) .stairs { --tread: 3.5%; margin-block-start: 1.75rem; }
 
 /* Phone and small tablet: the same stairs, narrower treads */
 @media (max-width: 999px) {
   :root { --pad: clamp(16px, 5.2vw, 48px); }
   .first {
-    display: block; height: auto; padding-block: 1.25rem 2rem;
-    --row: 2rem; --tread: 4%; --stair-pad: .75rem; --label: 1rem; --state: 1rem;
+    display: block; min-height: 0; padding-block: 1.25rem 2rem;
+    --row: 2.1875rem; --tread: 4%; --stair-pad: .75rem; --label: 1rem; --state: 1rem; --text: .9375rem;
   }
   .name { height: auto; font-size: 1.0625rem; }
   .big { font-size: clamp(3rem, 14.6vw, 5.5rem); margin-block-start: .75rem; }
   .movement { margin-block-start: 1rem; }
   .second { font-size: 1.375rem; }
-  .small { font-size: .9375rem; margin-block-start: .15rem; }
+  .small { margin-block-start: .15rem; }
+  .pieces { font-size: 1rem; margin-block-start: .5rem; }
   .first .stairs { --gap: 2px; --mark: 1.1rem; margin-block-start: 1.5rem; }
-  /* The current stair is higher here, so that its two lines fit at every step.
-     At step 7 the last stair is too narrow for "Still to come" and does the same. */
-  .stairs :is(.now, .now + .next:last-child) { height: 3.375rem; display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; gap: .1rem .6em; }
-  .stairs :is(.now, .now + .next:last-child) .state { grid-column: 2; margin: 0; font-size: .9375rem; }
-  .stairs :is(.now, .now + .next:last-child) svg { position: absolute; inset-inline-end: var(--stair-pad); top: calc(50% - var(--mark) / 2); }
+  /* The current stair is higher here, so that its two lines fit at every step. */
+  .stairs .now { height: 3.625rem; display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; gap: .1rem .6em; }
+  .stairs .now .state { grid-column: 2; margin: 0; font-size: .9375rem; }
+  .stairs .now svg { position: absolute; inset-inline-end: var(--stair-pad); top: calc(50% - var(--mark) / 2); }
   .stairs .now b { font-size: 1.125rem; }
   .waits { margin-block-start: 1.75rem; }
   .button { font-size: 1rem; margin-block-start: .85rem; }
+  .none { margin-block-end: 0; }
+  .asks, .more-asks { padding: 0; }
+  .asks { font-size: 1rem; margin-block-start: .85rem; }
+  .asks li + li { margin-block-start: .9rem; }
+  .old { margin-block-end: 1.25rem; padding: .85rem 1rem; }
+  .product { position: absolute; inset-inline-end: var(--pad); font-size: 1rem; line-height: 1.5rem; }
+  .product ~ .title .name { padding-inline-end: 10rem; }
+  .old:has(+ .product) { margin-block-start: 0; }
   .read { margin-block-start: 1.75rem; font-size: .9375rem; line-height: 1.5; }
 
   .more { padding-block: 3.5rem 3rem; }
@@ -209,22 +222,9 @@ svg { display: block; flex: none; }
   .counts { max-width: 26rem; }
   .counts dt { font-size: .9375rem; }
   .end { margin-block-start: 3.5rem; }
-  .examples { padding-block: 3rem; }
-  .grid, .five { grid-template-columns: 1fr; }
-  .grid { gap: 1rem; margin-block-start: 1.75rem; }
-  .ex { padding: 1.4rem 1.25rem 1.5rem; }
-  .ex .stairs, .ex:not(.wide) .stairs { --tread: 3%; --stair-pad: .75rem; margin-block-start: 1.5rem; }
 }
 @media (max-width: 379px) { .first { --tread: 3%; } }
-@media (max-width: 359px) {
-  .first, .ex .stairs, .ex:not(.wide) .stairs { --tread: 2%; }
-  .ex .stairs { --label: .9375rem; --stair-pad: .625rem; }
-  .ex:not(.wide) .stairs { --stair-pad: .625rem; }
-}
-@media (min-width: 1000px) and (max-width: 1199px) {
-  .first { --stair-pad: .75rem; --state: .9375rem; }
-  .ex:not(.wide) .stairs { --tread: 1.5%; }
-}
+@media (max-width: 339px) { .first { --tread: 2%; --stair-pad: .625rem; } }
 @media (forced-colors: active) { .stairs li, .button { border: 1px solid; } }
 </style>
 </head>
@@ -235,10 +235,6 @@ svg { display: block; flex: none; }
   <symbol id="here" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="10" cy="10" r="4" fill="currentColor"/></symbol>
   <symbol id="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.75" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="moving" viewBox="0 0 20 20"><path d="M2 2 10 10 2 18M10 2 18 10 10 18" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
-  <symbol id="slow" viewBox="0 0 20 20"><path d="M6 2 14 10 6 18" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
-  <symbol id="stuck" viewBox="0 0 20 20"><path d="M2 2H18V18H2z" fill="currentColor"/></symbol>
-  <symbol id="arrow" viewBox="0 0 20 20"><path d="M1 10H17M10.5 3 17.5 10 10.5 17" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
-  <symbol id="warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 6V13.5M12 16V18.4" stroke="#FFF0D6" stroke-width="2.4"/></symbol>
 </svg>
 
 <main>
@@ -256,17 +252,17 @@ svg { display: block; flex: none; }
       <li class="done"><span class="n">1</span><b>Set up</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
       <li class="done"><span class="n">2</span><b>Research</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
       <li class="now" aria-current="step"><span class="n">3</span><b>Prototype</b><span class="state">The project is here<svg aria-hidden="true"><use href="#here"/></svg></span></li>
-      <li class="next"><span class="n">4</span><b>Plan</b><span class="state">Still to come<svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-      <li class="next"><span class="n">5</span><b>Build</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-      <li class="next"><span class="n">6</span><b>Test</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-      <li class="next"><span class="n">7</span><b>Ship</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-      <li class="next"><span class="n">8</span><b>Improve</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
+      <li class="next"><span class="n">4</span><b>Plan</b><span class="state">Still to come</span></li>
+      <li class="next"><span class="n">5</span><b>Build</b><span class="state"><span class="hidden">Still to come</span></span></li>
+      <li class="next"><span class="n">6</span><b>Test</b><span class="state"><span class="hidden">Still to come</span></span></li>
+      <li class="next"><span class="n">7</span><b>Ship</b><span class="state"><span class="hidden">Still to come</span></span></li>
+      <li class="next"><span class="n">8</span><b>Improve</b><span class="state"><span class="hidden">Still to come</span></span></li>
     </ol>
 
     <div class="waits">
       <h2 class="second">1 decision waits for you</h2>
       <p class="small">What does the page look like?</p>
-      <a class="button" href="https://github.com/ammfed/status-page-pilot/issues/9">Give your answer<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="button" href="https://github.com/ammfed/status-page-pilot/issues/9">Give your answer</a>
     </div>
 
     <p class="read">Data read: <time datetime="2026-12-27T19:15Z">27 December 2026 at 19:15 UTC</time></p>
@@ -336,86 +332,6 @@ svg { display: block; flex: none; }
     <p class="end">For builders: <a href="https://github.com/ammfed/status-page-pilot">the project on GitHub</a></p>
   </div>
 </main>
-
-<aside class="examples" aria-labelledby="ex">
-  <h2 id="ex">Examples of other states</h2>
-  <p>For the design review only. These facts are not real, and this strip is not part of the page.</p>
-
-  <div class="grid">
-    <section class="ex">
-      <h3>Example: movement is Slow</h3>
-      <p class="second move slow"><svg aria-hidden="true"><use href="#slow"/></svg>Slow</p>
-      <p class="small">Last finished piece of work: <time>17 December 2026</time></p>
-    </section>
-    <section class="ex">
-      <h3>Example: movement is Stuck</h3>
-      <p class="second move stuck"><svg aria-hidden="true"><use href="#stuck"/></svg>Stuck</p>
-      <p class="small">Last finished piece of work: <time>8 December 2026</time></p>
-    </section>
-
-    <section class="ex">
-      <h3>Example: the reading is older than 24 hours</h3>
-      <div class="old"><svg aria-hidden="true"><use href="#warn"/></svg><p><strong>Warning: this data is more than 24 hours old</strong>Data read: <time>25 December 2026 at 19:15 UTC</time></p></div>
-    </section>
-    <section class="ex release">
-      <h3>Example: a release exists</h3>
-      <p class="second">Version 1.0</p>
-      <p class="quiet">Released on <time>27 December 2026</time></p>
-      <p>The page shows how far the project is.<br>It shows what waits for you.</p>
-      <p><a href="#ex">Open the product</a></p>
-    </section>
-
-    <section class="ex wide">
-      <h3>Example: step 5, with 14 of 20 pieces of work finished in that step</h3>
-      <div class="five">
-        <div>
-          <p class="stage">Step 5 of 8</p>
-          <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <p><b style="font-weight:600">14 of 20</b> pieces of work finished in this step</p>
-        </div>
-        <ol class="stairs" aria-label="The eight steps">
-          <li class="done"><span class="n">1</span><b>Set up</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-          <li class="done"><span class="n">2</span><b>Research</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-          <li class="done"><span class="n">3</span><b>Prototype</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-          <li class="done"><span class="n">4</span><b>Plan</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-          <li class="now" aria-current="step"><span class="n">5</span><b>Build</b><span class="state">The project is here<svg aria-hidden="true"><use href="#here"/></svg></span></li>
-          <li class="next"><span class="n">6</span><b>Test</b><span class="state">Still to come<svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-          <li class="next"><span class="n">7</span><b>Ship</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-          <li class="next"><span class="n">8</span><b>Improve</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="ex">
-      <h3>Example: the first step</h3>
-      <p class="stage">Step 1 of 8</p>
-      <ol class="stairs" aria-label="The eight steps">
-        <li class="now" aria-current="step"><span class="n">1</span><b>Set up</b><span class="state">The project is here<svg aria-hidden="true"><use href="#here"/></svg></span></li>
-        <li class="next"><span class="n">2</span><b>Research</b><span class="state">Still to come<svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">3</span><b>Prototype</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">4</span><b>Plan</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">5</span><b>Build</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">6</span><b>Test</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">7</span><b>Ship</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-        <li class="next"><span class="n">8</span><b>Improve</b><span class="state"><span class="hidden">Still to come</span><svg aria-hidden="true"><use href="#ring"/></svg></span></li>
-      </ol>
-    </section>
-    <section class="ex">
-      <h3>Example: the last step</h3>
-      <p class="stage">Step 8 of 8</p>
-      <ol class="stairs" aria-label="The eight steps">
-        <li class="done"><span class="n">1</span><b>Set up</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">2</span><b>Research</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">3</span><b>Prototype</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">4</span><b>Plan</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">5</span><b>Build</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">6</span><b>Test</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="done"><span class="n">7</span><b>Ship</b><span class="state">Finished<svg aria-hidden="true"><use href="#tick"/></svg></span></li>
-        <li class="now" aria-current="step"><span class="n">8</span><b>Improve</b><span class="state">The project is here<svg aria-hidden="true"><use href="#here"/></svg></span></li>
-      </ol>
-    </section>
-  </div>
-</aside>
 
 </body>
 </html>

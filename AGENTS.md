@@ -45,6 +45,20 @@ When the shared record and a ticket disagree, name the difference in the pull re
 - A review runs in a clean session that reads the change, the ticket and the shared record. The session that wrote the code judges it too kindly.
 - Prefer an automatic check to a written rule, because a check cannot be forgotten. When a rule in this file becomes a check, remove the rule.
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `ammfed/status-page-pilot`, and the `gh` command line reads and writes them. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the root of the repository. See `docs/agents/domain.md`.
+
 ## Project rules
 
 This project has no rules of its own yet. `docs/security.md` holds the detail when it exists.

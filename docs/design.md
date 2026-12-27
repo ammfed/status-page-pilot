@@ -83,10 +83,12 @@ Every screen meets these without being asked, because a person who cannot use a 
 
 ## Builder's scores
 
+The scores of 28 December 2026 are all below 4, so this design is not accepted. The design brief changes first, and then the design.
+
 | Line | Score | Date |
 | --- | --- | --- |
-| Fit to the subject | | |
-| Placement and hierarchy | | |
-| Real content | | |
-| Feel | | |
-| Usefulness | | |
+| Fit to the subject | 2 | 28 December 2026 |
+| Placement and hierarchy | 2 | 28 December 2026 |
+| Real content | 3 | 28 December 2026 |
+| Feel | 3 | 28 December 2026 |
+| Usefulness | 3 | 28 December 2026 |

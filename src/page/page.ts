@@ -1,0 +1,42 @@
+import type { Config } from "../config.ts";
+import type { Status } from "../status/status.ts";
+import { html } from "./html.ts";
+import { currentStep, stepsSection } from "./steps.ts";
+
+const POLICY =
+  "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'";
+
+/** The whole page. Its links to its own files are relative, because it is served from two paths. */
+export function pageOf({ name, summary }: Config, status: Status): string {
+  const step = currentStep(status);
+  return html`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name} (${step.title})</title>
+<meta name="description" content="${summary}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+<div class="screen">
+<header>
+<h1>${name}</h1>
+<p>${summary}</p>
+</header>
+<section class="fact">
+<h2>${step.title}</h2>
+<p>${step.line}</p>
+</section>
+</div>
+<div class="below">
+${stepsSection(status)}
+</div>
+</main>
+</body>
+</html>
+`.markup;
+}

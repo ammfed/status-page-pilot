@@ -1,0 +1,6 @@
+{
+  "repository": "ammfed/status-page-pilot",
+  "name": "Status page pilot",
+  "summary": "A page that shows where a software project stands.",
+  "product": "https://ammfed.github.io/status-page-pilot/"
+}

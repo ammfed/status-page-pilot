@@ -24,6 +24,10 @@ _Avoid_: Stage, milestone, sprint
 One item of the project that someone builds or decides. It is finished when its issue is closed.
 _Avoid_: Issue, ticket, card, task
 
+**Part**:
+One thing that a reader can do with the finished product. Each part is a piece of work of the plan, and it works when that piece of work is finished.
+_Avoid_: Feature, module, ticket
+
 **Decision**:
 A question that waits for a stakeholder's answer before work can continue.
 _Avoid_: Blocker, approval request

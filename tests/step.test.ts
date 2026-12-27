@@ -1,86 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Brief, Facts, Issue } from "../src/reading/facts.ts";
+import type { Facts } from "../src/reading/facts.ts";
 import { statusOf } from "../src/status/status.ts";
 import { recorded } from "./facts/recorded.ts";
-
-const SPEC = 11;
+import {
+  acceptance,
+  atBuild,
+  atImprove,
+  atPlan,
+  atShip,
+  atTest,
+  brief,
+  close,
+  issue,
+  release,
+  reopen,
+  SPEC,
+  specTicketsIn,
+} from "./facts/states.ts";
 
 const currentStep = (facts: Facts) =>
   statusOf(facts).steps.findIndex((step) => step.state === "now") + 1;
 
 const finishedOn = (facts: Facts, step: number) => statusOf(facts).steps[step - 1]?.finishedOn;
-
-function issue(facts: Facts, number: number): Issue {
-  const found = facts.issues.find((each) => each.number === number);
-  assert.ok(found, `The recorded facts have no issue ${number}`);
-  return found;
-}
-
-function brief(facts: Facts): Brief {
-  assert.ok(facts.brief, "The recorded facts have no brief");
-  return facts.brief;
-}
-
-const reopen = (issue: Issue) =>
-  Object.assign(issue, { open: true, closedAs: null, closedAt: null });
-
-const close = (issue: Issue, closedAt: string) =>
-  Object.assign(issue, { open: false, closedAs: "completed", closedAt });
-
-const childrenOf = (facts: Facts, parent: number) =>
-  facts.issues.filter((each) => each.parent === parent);
-
-// The recorded project is at step 3. Each state below is the one before it with its step finished.
-
-function atPlan(): Facts {
-  const facts = recorded();
-  close(issue(facts, 9), "2027-01-02T08:00:00Z");
-  facts.files.design = "2027-01-03T08:00:00Z";
-  return facts;
-}
-
-function atBuild(): Facts {
-  const facts = atPlan();
-  facts.files.architecture = "2027-01-04T08:00:00Z";
-  facts.files.security = "2027-01-05T08:00:00Z";
-  return facts;
-}
-
-function atTest(): Facts {
-  const facts = atBuild();
-  for (const ticket of childrenOf(facts, SPEC)) close(ticket, "2027-01-06T08:00:00Z");
-  close(issue(facts, 19), "2027-01-08T08:00:00Z");
-  facts.files.verification = "2027-01-07T08:00:00Z";
-  return facts;
-}
-
-function acceptance(number: number, closedAt: string | null): Issue {
-  return {
-    ...issue(recorded(), SPEC),
-    number,
-    labels: ["acceptance"],
-    openedAt: "2027-01-08T09:00:00Z",
-    open: closedAt === null,
-    closedAt,
-  };
-}
-
-function atShip(): Facts {
-  const facts = atTest();
-  facts.issues.push(acceptance(30, "2027-01-09T08:00:00Z"));
-  return facts;
-}
-
-function release(publishedAt: string) {
-  return { name: "Version 1.0", notes: "", publishedAt, preRelease: false, link: "" };
-}
-
-function atImprove(): Facts {
-  const facts = atShip();
-  facts.releases = [release("2027-01-10T08:00:00Z")];
-  return facts;
-}
 
 test("the recorded project is at step 3, with the days of the first two steps", () => {
   assert.deepEqual(statusOf(recorded()).steps, [
@@ -145,7 +87,7 @@ const cases: [step: number, when: string, start: () => Facts, change: (facts: Fa
     "the spec has no tickets",
     atBuild,
     (f) => {
-      for (const ticket of childrenOf(f, SPEC)) ticket.parent = null;
+      for (const ticket of specTicketsIn(f)) ticket.parent = null;
     },
   ],
   [4, "no issue has the label of a spec", atBuild, (f) => (issue(f, SPEC).labels = [])],
@@ -212,11 +154,20 @@ test("a second round of work is judged by its own spec", () => {
   assert.equal(currentStep(facts), 5);
 });
 
-test("an issue that somebody outside the team wrote changes no step", () => {
-  const facts = atShip();
-  facts.issues.push({ ...acceptance(31, null), byBuilder: false });
-  assert.equal(currentStep(facts), 7);
+test("an open ticket of the spec holds the step back, also when an outsider wrote it", () => {
+  const facts = atTest();
+  Object.assign(reopen(issue(facts, 15)), { byBuilder: false, title: null });
+  assert.equal(currentStep(facts), 5);
 });
+
+for (const label of ["spec", "acceptance"]) {
+  test(`an outsider's issue with the label ${label} changes no step`, () => {
+    const facts = atShip();
+    const outside = { ...acceptance(40, null), labels: [label], byBuilder: false, title: null };
+    facts.issues.push(outside, { ...issue(facts, 15), number: 41, parent: 40, closedAt: null });
+    assert.equal(currentStep(facts), 7);
+  });
+}
 
 test("a step has no day when none of its facts has one", () => {
   const facts = atPlan();
@@ -232,8 +183,40 @@ test("a step is finished on the day in UTC, a second before midnight", () => {
   assert.equal(finishedOn(facts, 3), "2027-01-03");
 });
 
-test("the acceptance of the brief counts when it is later than the file", () => {
-  const facts = recorded();
-  brief(facts).acceptedOn = "2026-12-30";
-  assert.equal(finishedOn(facts, 2), "2026-12-30");
+const latest: [step: number, fact: string, day: string, change: (facts: Facts) => void][] = [
+  [2, "the brief itself", "2027-02-01", (f) => (brief(f).addedAt = "2027-02-01T08:00:00Z")],
+  [2, "its acceptance", "2027-02-02", (f) => (brief(f).acceptedOn = "2027-02-02")],
+  [3, "an answer of the map", "2027-02-03", (f) => close(issue(f, 9), "2027-02-03T08:00:00Z")],
+  [3, "the look", "2027-02-04", (f) => (f.files.design = "2027-02-04T08:00:00Z")],
+  [
+    4,
+    "the first ticket of the spec",
+    "2027-02-05",
+    (f) => {
+      for (const ticket of specTicketsIn(f)) ticket.openedAt = "2027-02-06T08:00:00Z";
+      issue(f, 12).openedAt = "2027-02-05T08:00:00Z";
+    },
+  ],
+  [4, "the architecture", "2027-02-06", (f) => (f.files.architecture = "2027-02-06T08:00:00Z")],
+  [4, "the security document", "2027-02-07", (f) => (f.files.security = "2027-02-07T08:00:00Z")],
+  [5, "a ticket of the spec", "2027-02-09", (f) => close(issue(f, 13), "2027-02-09T08:00:00Z")],
+  [5, "the verification", "2027-02-08", (f) => (f.files.verification = "2027-02-08T08:00:00Z")],
+];
+
+for (const [step, fact, day, change] of latest) {
+  test(`step ${step} is finished on the day of ${fact} when that came last`, () => {
+    const facts = atImprove();
+    change(facts);
+    assert.equal(finishedOn(facts, step), day);
+  });
+}
+
+test("Ship is finished on the day of the first release after the acceptance, not the newest", () => {
+  const facts = atShip();
+  facts.releases = [
+    release("2027-03-01T08:00:00Z"),
+    release("2027-02-01T08:00:00Z"),
+    release("2027-01-01T08:00:00Z"),
+  ];
+  assert.equal(finishedOn(facts, 7), "2027-02-01");
 });

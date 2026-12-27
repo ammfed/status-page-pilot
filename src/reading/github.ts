@@ -137,21 +137,23 @@ function toBrief(brief: string, addedAt: string): Brief {
 function toIssue(issue: Fields, project: string, page: string): Issue {
   const open = text(issue.state, "issue.state") === "open";
   const body = issue.body === null ? "" : text(issue.body, "issue.body");
+  const title = text(issue.title, "issue.title");
   const parent = String(issue.parent_issue_url ?? "");
+  const byBuilder = BUILDERS.includes(text(issue.author_association, "issue.author_association"));
   return {
     number: count(issue.number, "issue.number"),
-    title: text(issue.title, "issue.title"),
-    forTheReader: body.match(/^For the reader:[ \t]*(.*\S)/m)?.[1] ?? null,
+    title: byBuilder ? title : null,
+    forTheReader: (byBuilder && body.match(/^For the reader:[ \t]*(.*\S)/m)?.[1]) || null,
     labels: list(issue.labels, "issue.labels").map((label) =>
       typeof label === "string" ? label : text(fields(label, "label").name, "label.name"),
     ),
     open,
-    closedAs: issue.state_reason ? text(issue.state_reason, "issue.state_reason") : null,
+    dropped: issue.state_reason === "not_planned",
     openedAt: text(issue.created_at, "issue.created_at"),
     closedAt: open ? null : text(issue.closed_at, "issue.closed_at"),
     assigned: list(issue.assignees, "issue.assignees").length > 0,
     parent: parent.startsWith(`${project}/issues/`) ? Number(parent.split("/").at(-1)) : null,
-    byBuilder: BUILDERS.includes(text(issue.author_association, "issue.author_association")),
+    byBuilder,
     link: linkWithin(page, issue.html_url, "issue.html_url"),
   };
 }

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import type { Brief, Facts, Issue, Release } from "../../src/reading/facts.ts";
+import { recorded } from "./recorded.ts";
+
+/** The number of the spec in the recorded facts. */
+export const SPEC = 11;
+
+export function issue(facts: Facts, number: number): Issue {
+  const found = facts.issues.find((each) => each.number === number);
+  assert.ok(found, `The recorded facts have no issue ${number}`);
+  return found;
+}
+
+export function brief(facts: Facts): Brief {
+  assert.ok(facts.brief, "The recorded facts have no brief");
+  return facts.brief;
+}
+
+export const reopen = (issue: Issue) => Object.assign(issue, { open: true, closedAt: null });
+
+export const close = (issue: Issue, closedAt: string) =>
+  Object.assign(issue, { open: false, closedAt });
+
+export const specTicketsIn = (facts: Facts) => facts.issues.filter((each) => each.parent === SPEC);
+
+// The recorded project is at step 3. Each state below is the one before it with its step finished.
+
+export function atPlan(): Facts {
+  const facts = recorded();
+  close(issue(facts, 9), "2027-01-02T08:00:00Z");
+  facts.files.design = "2027-01-03T08:00:00Z";
+  return facts;
+}
+
+export function atBuild(): Facts {
+  const facts = atPlan();
+  facts.files.architecture = "2027-01-04T08:00:00Z";
+  facts.files.security = "2027-01-05T08:00:00Z";
+  return facts;
+}
+
+export function atTest(): Facts {
+  const facts = atBuild();
+  for (const ticket of specTicketsIn(facts)) close(ticket, "2027-01-06T08:00:00Z");
+  close(issue(facts, 19), "2027-01-08T08:00:00Z");
+  facts.files.verification = "2027-01-07T08:00:00Z";
+  return facts;
+}
+
+export function acceptance(number: number, closedAt: string | null): Issue {
+  return {
+    ...issue(recorded(), SPEC),
+    number,
+    labels: ["acceptance"],
+    openedAt: "2027-01-08T09:00:00Z",
+    open: closedAt === null,
+    closedAt,
+  };
+}
+
+export function atShip(): Facts {
+  const facts = atTest();
+  facts.issues.push(acceptance(30, "2027-01-09T08:00:00Z"));
+  return facts;
+}
+
+export function release(publishedAt: string): Release {
+  return { name: "Version 1.0", notes: "", publishedAt, preRelease: false, link: "" };
+}
+
+export function atImprove(): Facts {
+  const facts = atShip();
+  facts.releases = [release("2027-01-10T08:00:00Z")];
+  return facts;
+}

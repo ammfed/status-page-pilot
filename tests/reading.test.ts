@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFacts } from "../src/reading/github.ts";
+import { type Answer, replay } from "./facts/replay.ts";
 
 const api = "https://api.github.com/repos/somebody/bridge";
 const web = "https://github.com/somebody/bridge";
-
-type Answer = { status?: number; headers?: Record<string, string>; body: unknown };
 
 const person = { login: "a-user-name" };
 
@@ -49,7 +48,7 @@ const commit = (date: string) => ({ commit: { committer: { name: "a-user-name", 
 
 /** GitHub's answers for a small project. A test changes the answers that it is about. */
 function github(changes: Record<string, Answer> = {}): typeof fetch {
-  const answers: Record<string, Answer> = {
+  return replay({
     [`${api}/git/trees/HEAD?recursive=1`]: {
       body: { truncated: false, tree: [{ path: "docs/brief.md", type: "blob" }] },
     },
@@ -60,15 +59,7 @@ function github(changes: Record<string, Answer> = {}): typeof fetch {
     [`${api}/issues?state=all&direction=asc&per_page=100`]: { body: [issue] },
     [`${api}/releases?per_page=100`]: { body: [release] },
     ...changes,
-  };
-  return async (address) => {
-    const answer = answers[String(address)];
-    if (!answer) throw new Error(`The test has no answer for ${address}`);
-    return Response.json(answer.body, {
-      status: answer.status ?? 200,
-      headers: answer.headers ?? {},
-    });
-  };
+  });
 }
 
 const read = (changes?: Record<string, Answer>) =>
@@ -91,7 +82,7 @@ test("the facts of a project are read from GitHub's answers", async () => {
         forTheReader: "A way to the other side.",
         labels: ["spec", "older-form"],
         open: false,
-        closedAs: "completed",
+        dropped: false,
         openedAt: "2026-03-01T09:00:00Z",
         closedAt: "2026-03-04T10:00:00Z",
         assigned: true,
@@ -220,6 +211,22 @@ for (const [role, builder] of [
     assert.equal(facts.issues[0]?.byBuilder, builder);
   });
 }
+
+for (const [reason, dropped] of [
+  ["completed", false],
+  ["not_planned", true],
+] as const) {
+  test(`an issue closed as ${reason} is ${dropped ? "" : "not "}dropped`, async () => {
+    const facts = await read(issues({ ...issue, state_reason: reason }));
+    assert.equal(facts.issues[0]?.dropped, dropped);
+  });
+}
+
+test("an issue by an outsider is counted, and its text is left behind", async () => {
+  const facts = await read(issues({ ...issue, author_association: "NONE" }));
+  assert.equal(facts.issues[0]?.parent, 2);
+  assert.doesNotMatch(JSON.stringify(facts), /Cross the river|other side/);
+});
 
 test("an open issue with no parent, no text and nobody assigned is still read", async () => {
   const { parent_issue_url: _, ...alone } = issue;

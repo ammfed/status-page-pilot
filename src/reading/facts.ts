@@ -25,18 +25,18 @@ export type Brief = {
 
 export type Issue = {
   number: number;
-  title: string;
-  /** The sentence of the line that starts with `For the reader:`. */
+  /** Null when an outsider wrote it. Its author can change it at any time, so it never reaches the page. */
+  title: string | null;
+  /** The sentence of the line that starts with `For the reader:`. Null for an outsider's text too. */
   forTheReader: string | null;
   labels: string[];
   open: boolean;
-  /** GitHub's word for why it was closed: completed, not_planned or duplicate. */
-  closedAs: string | null;
+  /** Closed because nobody will do it. It is not a finished piece of work. */
+  dropped: boolean;
   openedAt: string;
   closedAt: string | null;
   assigned: boolean;
   parent: number | null;
-  /** False for an issue that somebody outside the team wrote. It must never reach the page. */
   byBuilder: boolean;
   link: string;
 };

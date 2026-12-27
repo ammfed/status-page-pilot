@@ -14,7 +14,5 @@ export type Step = {
 };
 
 export function statusOf(facts: Facts): Status {
-  // Anybody can open an issue in a public project, so each rule sees the issues of builders only.
-  const own = { ...facts, issues: facts.issues.filter((issue) => issue.byBuilder) };
-  return { steps: stepsOf(own) };
+  return { steps: stepsOf(facts) };
 }

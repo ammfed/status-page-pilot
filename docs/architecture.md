@@ -33,7 +33,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 
 ## Data
 
-`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it, and `statusOf` hands only those issues to the rules. `Status` holds what each section of the page says. It holds the steps now, and each later ticket adds its own field: the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
+`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps now, and each later ticket adds its own field: the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
 
 ## Where code goes
 
@@ -48,7 +48,8 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A file that the page loads, such as a typeface or a picture | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/` |
 | A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts`. The tests of `github.ts` are in `reading.test.ts` |
 | A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it |
-| Recorded facts for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` and read by `recorded.ts` |
+| Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
+| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild` |
 
 ## How a slice is built
 
@@ -66,7 +67,7 @@ Reference slice: the step of the project (#12). Follow it from end to end:
 3. `src/page/steps.ts` turns that field of `Status` into words and HTML. `tests/browser/read-the-step.spec.ts` reads the finished page as a reader does, at both widths.
 4. `tests/browser/open-the-page.spec.ts` checks what is true for the whole page: accessibility, its own files only, no sideways scroll and hostile text. A new state of the page is added there.
 
-Record the facts again only when a test needs another state of a real project: `GITHUB_TOKEN=$(gh auth token) node tests/facts/record.ts <state>`. An existing file stays as it is, because tests hold its values. A state that no real project has is made inside the test, by changing the copy that `recorded()` returns.
+Record the answers again only when a test needs another state of a real project: `GITHUB_TOKEN=$(gh auth token) node tests/facts/record.ts <state>`. An existing file stays as it is, because tests hold its values. A state that no real project has is made by changing the copy that `recorded()` returns, inside the test or in `states.ts`. When Reading needs a new field of GitHub's answer, add the field to `KEPT` in `record.ts` too.
 
 ## Tests
 
@@ -75,7 +76,7 @@ Record the facts again only when a test needs another state of a real project: `
 | Rules and readings, with Node's test runner | Each rule of the spec at its edges, and a refused or incomplete answer of GitHub | `npm test` |
 | The finished page, with Playwright and axe | A reader finds each fact by its words, at phone and laptop width, with the keyboard, and with no accessibility fault that a tool can find | `npm run test:browser` |
 
-`npm run check` runs lint, types and both kinds. The pipeline runs the same command, and then builds the page once with the real facts. A builder's computer uses the installed Chrome. The pipeline uses the browser that belongs to Playwright.
+`npm run check` runs lint, types and both kinds. The pipeline runs the same command on each pull request and before each deploy, and then builds the page with the real facts. A builder's computer uses the installed Chrome. The pipeline uses the browser that belongs to Playwright.
 
 ## Environments
 
@@ -83,9 +84,9 @@ Record the facts again only when a test needs another state of a real project: `
 | --- | --- | --- |
 | Local | `dist/index.html` | `npm run build` |
 | Staging | https://ammfed.github.io/status-page-pilot/staging/ | `.github/workflows/deploy.yml`, on each merge to the main branch |
-| Production | https://ammfed.github.io/status-page-pilot/ | `.github/workflows/deploy.yml`, on a version tag or by hand, after approval |
+| Production | https://ammfed.github.io/status-page-pilot/ | `.github/workflows/deploy.yml`, on a version tag, or by hand with the name of an existing version tag, after approval |
 
-One job builds with read access. A second job, which runs no package, puts the finished files on the branch `gh-pages`: staging changes only `staging/`, and production changes everything except `staging/`. The page uses relative links only, because it is served from both paths.
+One job checks and builds with read access. A second job, which runs no package, puts the finished files on the branch `gh-pages`: staging changes only `staging/`, and production changes everything except `staging/`. The page uses relative links only, because it is served from both paths.
 
 ## Quality needs
 

@@ -20,6 +20,9 @@ _Avoid_: Developer, maintainer
 One of the eight steps of the zero-to-one workflow that a project moves through, from Set up to Improve.
 _Avoid_: Stage, milestone, sprint
 
+**Step**:
+The page's word for a phase, such as "Step 3 of 8", because a reader knows it without an explanation.
+
 **Piece of work**:
 One item of the project that someone builds or decides. It is finished when its issue is closed.
 _Avoid_: Issue, ticket, card, task

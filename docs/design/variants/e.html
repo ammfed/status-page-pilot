@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status page pilot: step 3 of 8, Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root {
+  --petrol: #0C4A56;
+  --deep: #08363F;
+  --white: #FFFFFF;
+  --mist: #C4DCE0;
+  --ink: #06272E;
+  --slate: #3F5C63;
+  --signal: #E8650A;
+  --alert: #A3231A;
+  --rule: #2B5A64;
+  --display: "Red Hat Display", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text: "Red Hat Text", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  /* One unit for the whole page. It grows with the screen, so a meeting room gets larger type. */
+  --u: 1rem;
+}
+@media (min-width: 1000px) {
+  :root { --u: clamp(1rem, min(1.25vw, 2svh), 2.4rem); }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; font: 400 var(--u)/1.5 var(--text); color: var(--white); background: var(--deep); }
+h1, h2, h3, h4, h5, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3, h4, h5 { font-family: var(--display); font-weight: 700; font-size: inherit; line-height: 1.2; text-wrap: balance; }
+ol, ul { list-style: none; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.nb { white-space: nowrap; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* First screen */
+.first { background: var(--petrol); display: flex; flex-direction: column; }
+.first h1 { font-size: 1.625em; padding: 1.5rem 1.25rem .875rem; letter-spacing: -.01em; }
+.reading { color: var(--mist); font-size: .9375em; padding: .75rem 1.25rem 1.5rem; }
+
+/* The journey: one line, eight steps */
+.frame { container-type: inline-size; }
+.journey {
+  --c: 2em;       /* centre of the line, from the start edge */
+  --body: 4.25em; /* where the words begin */
+  --row: 2.5em;
+  --thick: .5em;
+  --dot: 1.5em;
+  --disc: 2.25em;
+  --flare: 1em;
+  --level: 3.5em; /* middle of the name, from the top of the open step */
+  position: relative; display: flex; flex-direction: column;
+}
+.journey > li { position: relative; }
+.done, .next {
+  display: grid; grid-template-columns: 1.75em 8em auto; justify-content: start; align-content: center; align-items: baseline;
+  height: var(--row); padding-inline-start: var(--body);
+}
+.done .name, .next .name, .journey .num { font: 600 1.125em/1 var(--display); }
+.journey .num { font-variant-numeric: tabular-nums; }
+.state { font-size: .9375em; line-height: 1; }
+.next { color: var(--mist); }
+/* the line */
+.done::before, .next::before {
+  content: ""; position: absolute; top: 0; bottom: 0;
+  inset-inline-start: calc(var(--c) - var(--w) / 2); width: var(--w); background: var(--b);
+}
+.done { --w: var(--thick); --b: var(--white); }
+.next { --w: 2px; --b: #86AFB6; }
+.done:first-child::before { top: 50%; }
+.next:last-child::before { bottom: 50%; }
+/* room between the open step and its neighbours */
+.done:has(+ .now) { height: calc(var(--row) + var(--flare)); padding-bottom: calc(var(--flare)); }
+.now + .next { height: calc(var(--row) + var(--flare)); padding-top: calc(var(--flare)); }
+.done:first-child:has(+ .now)::before { top: calc(var(--row) / 2); }
+/* the marks */
+.mark {
+  position: absolute; top: calc(var(--row) / 2 - var(--dot) / 2); inset-inline-start: calc(var(--c) - var(--dot) / 2);
+  width: var(--dot); height: var(--dot); border-radius: 50%;
+}
+.done .mark { background: var(--white); }
+.done .mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--petrol); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.next .mark { background: var(--petrol); border: 2px solid var(--mist); transform: scale(.78); }
+.now + .next .mark { top: calc(var(--row) / 2 - var(--dot) / 2 + var(--flare)); }
+/* the open step: the finished line widens into it */
+.now {
+  color: var(--ink); display: flex; flex-direction: column; justify-content: center;
+  background: var(--white);
+  margin-inline-start: calc(var(--c) - var(--thick) / 2);
+  padding-block: 1.35em 1.4em; padding-inline: calc(var(--body) - var(--c) + var(--thick) / 2) 1.25em;
+}
+.done + .now::before {
+  content: ""; position: absolute; bottom: calc(100% - .5px); inset-inline-start: calc(var(--thick) - .5px);
+  width: var(--flare); height: var(--flare);
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - .5px), var(--white) var(--flare));
+}
+.done + .now:dir(rtl)::before { transform: scaleX(-1); }
+
+.where { display: block; font-size: 1.3125em; font-weight: 700; line-height: 1.2; }
+.now .name { display: block; font-weight: 800; font-size: min(3.625em, 16cqi); line-height: 1.05; letter-spacing: -.035em; margin-inline-start: -.04em; }
+.head { position: relative; }
+/* the disc sits on the line, level with the name */
+.head::before {
+  content: ""; position: absolute; width: var(--disc); height: var(--disc); border-radius: 50%;
+  background: var(--signal); box-shadow: 0 0 0 calc(var(--disc) * .16) var(--white);
+  inset-inline-start: calc(var(--c) - var(--body) - var(--disc) / 2);
+  top: calc(var(--level) - var(--disc) / 2);
+}
+.facts { margin-top: 1.1em; display: grid; gap: 1.1em; }
+.fact h3, .fact h4, .fact h5 { font-size: 1.25em; }
+.fact p { color: var(--slate); font-size: 1em; margin-top: .1em; }
+.button {
+  display: inline-block; margin-top: .7em; padding: .7em 1.15em; border-radius: .25em;
+  background: var(--signal); color: var(--ink); font: 700 1.0625em/1.25 var(--display); text-decoration: none;
+}
+.button:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.button:focus-visible { outline-color: var(--ink); outline-offset: 3px; border-radius: .25em; }
+/* counted pieces of work in this step */
+.count { margin-top: .8em; }
+.fact .count p { margin-top: .3em; }
+.blocks { display: grid; grid-template-columns: repeat(20, 1fr); gap: .2em; max-width: 22em; }
+.blocks i, .blocks b { height: .875em; border-radius: 1px; }
+.blocks i { background: var(--petrol); }
+.blocks b { border: 1.5px solid var(--petrol); }
+
+@container (min-width: 700px) {
+  .journey {
+    --c: 3em; --body: 6em; --row: 3em; --dot: 1.625em; --disc: 3.25em; --flare: 1.5em; --thick: .625em; --level: 5.9em;
+  }
+  .done, .next { grid-template-columns: 2.25em 9em auto; }
+  .done .name, .next .name, .journey .num { font-size: 1.25em; }
+  .state { font-size: 1em; }
+  .now { padding-block: 1.625em 1.75em; padding-inline-end: 2em; }
+  .where { font-size: 1.875em; }
+  .now .name { font-size: 6.75em; line-height: 1; }
+  .facts { grid-template-columns: 24em auto; justify-content: start; gap: 2em; margin-top: 1.5em; }
+  .fact h3, .fact h5 { font-size: 1.375em; }
+  .fact p { font-size: 1.0625em; }
+}
+
+@media (min-width: 1000px) {
+  .first {
+    display: grid; grid-template-columns: 23.5em minmax(0, 1fr); grid-template-rows: auto 1fr auto;
+    min-height: min(100svh, 56em); padding-block: 2.5em;
+  }
+  .first h1 { grid-area: 1 / 1; font-size: 1.75em; line-height: 1.25; padding-block: .27em 0; padding-inline: calc(4em / 1.75) 0; }
+  .reading { grid-area: 3 / 1; font-size: .9375em; padding-block: 0 .75em; padding-inline: calc(4em / .9375) 0; }
+  .frame { grid-area: 1 / 2 / 4 / 3; display: grid; }
+  .first .now { flex: 1; }
+}
+
+/* The quiet part */
+.more { padding: 1.5rem 1.25rem 2.5rem; }
+.part { padding-block: 2.25em; border-top: 1px solid var(--rule); }
+.part:first-child { border-top: 0; }
+.part h2 { font-size: 1.375em; margin-bottom: .9em; }
+.part p { max-width: 38em; }
+.quiet, .part .when { color: var(--mist); }
+.steps li { display: grid; grid-template-columns: 1.75em 1fr; padding-block: .8em; border-top: 1px solid var(--rule); }
+.steps li:first-child { border-top: 0; padding-top: 0; }
+.steps li:last-child { padding-bottom: 0; }
+.steps .num { font: 600 1.0625em/1.4 var(--display); color: var(--mist); }
+.steps h3 { font-size: 1.0625em; line-height: 1.4; }
+.steps p { grid-column: 2; }
+.steps .when { font-size: .9375em; }
+.part .steps .here .when { color: var(--white); font-weight: 600; }
+.here .when::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--signal); margin-inline-end: .5em; }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.numbers dt { color: var(--mist); line-height: 1.35; margin-top: .4em; }
+.numbers dd { font: 700 2.75em/1 var(--display); font-variant-numeric: lining-nums; }
+.titles h3 { font: 400 1em/1.5 var(--text); color: var(--mist); margin-bottom: .5em; }
+.titles li { padding-block: .65em; border-top: 1px solid var(--rule); text-wrap: pretty; }
+.titles li:last-child { padding-bottom: 0; }
+.builders { padding-top: 2.25em; border-top: 1px solid var(--rule); font-size: .9375em; color: var(--mist); }
+@media (min-width: 1000px) {
+  .more { padding: 3em 4em 4em; }
+  .part { display: grid; grid-template-columns: 25.5em minmax(0, 1fr); padding-block: 3em; }
+  .part h2 { margin: 0; line-height: 1.1; }
+  .steps li { grid-template-columns: 2.25em 7em minmax(0, 1fr) auto; column-gap: 0; align-items: baseline; }
+  .steps p { grid-column: auto; }
+  .steps .when { text-align: end; padding-inline-start: 1.5em; }
+  .numbers { gap: 2em; }
+  .numbers dd { font-size: 3.5em; }
+  .builders { padding-inline-start: calc(25.5em / .9375); }
+}
+
+/* Examples of other states. Not part of the page. */
+.examples { background: #E3ECED; color: var(--ink); padding: 3rem 1.25rem 3.5rem; font-size: 1rem; }
+.examples > h2 { font-size: 1.75em; }
+.examples > p { color: var(--slate); margin-top: .4em; }
+.shelf { display: grid; gap: 2.5rem; margin-top: 2.5rem; align-items: start; }
+.shelf section > h3 { font-size: 1.125em; margin-bottom: .8em; }
+.sample { background: var(--petrol); color: var(--white); border-radius: .375em; overflow: hidden; }
+.sample.steps-only { padding-block: .75em; }
+.sample.deep { background: var(--deep); padding: 1.5em; }
+.sample.white { background: var(--white); color: var(--ink); padding: 1.5em; }
+.sample.pad { padding: 1.5em; }
+.alert { color: var(--alert); }
+.warning { background: #FFE9E4; color: var(--alert); border-radius: .25em; padding: .9em 1.1em; }
+.warning strong { display: block; font: 700 1.125em/1.3 var(--display); }
+.release h4 { font-size: 1.5em; }
+.release p + p { margin-top: .75em; }
+.release a { font-weight: 600; display: inline-block; margin-top: .9em; }
+@media (min-width: 700px) { .shelf.small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .examples { padding: 4rem; }
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .examples { font-size: min(var(--u), 1.25rem); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="first">
+    <h1>Status page pilot</h1>
+    <div class="frame">
+    <ol class="journey">
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">1</span><span class="name">Set up</span><span class="state">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">2</span><span class="name">Research</span><span class="state sr">Finished</span></li>
+      <li class="now" aria-current="step">
+        <div class="open">
+          <div class="head">
+            <h2><span class="where">Now at step 3 of 8</span> <span class="name">Prototype</span></h2>
+          </div>
+          <div class="facts">
+          <div class="fact">
+            <h3>Moving</h3>
+            <p>Last finished piece of work: <span class="nb">27 December 2026</span></p>
+          </div>
+          <div class="fact">
+            <h3>1 decision waits for you</h3>
+            <p id="now-q">What does the page look like?</p>
+            <a class="button" href="https://github.com/ammfed/status-page-pilot/issues/9" aria-describedby="now-q">Give your answer</a>
+          </div>
+          </div>
+        </div>
+      </li>
+      <li class="next"><span class="mark"></span><span class="num">4</span><span class="name">Plan</span><span class="state">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">5</span><span class="name">Build</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">6</span><span class="name">Test</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">7</span><span class="name">Ship</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">8</span><span class="name">Improve</span><span class="state sr">Still to come</span></li>
+    </ol>
+    </div>
+    <p class="reading">Data read on <span class="nb">27 December 2026</span> <span class="nb">at 19:15 UTC</span></p>
+  </header>
+
+  <div class="more">
+    <section class="part">
+      <h2>What happens in each step</h2>
+      <ol class="steps">
+          <li><span class="num">1</span><h3>Set up</h3><p>The team gets its workspace ready.</p><p class="when">Finished on <span class="nb">27 December 2026</span></p></li>
+          <li><span class="num">2</span><h3>Research</h3><p>The team writes down the problem to solve.</p><p class="when">Finished on <span class="nb">27 December 2026</span></p></li>
+          <li class=here><span class="num">3</span><h3>Prototype</h3><p>The team tries ideas and chooses the look.</p><p class="when">The project is here</p></li>
+          <li><span class="num">4</span><h3>Plan</h3><p>The team splits the work into small pieces.</p><p class="when">Still to come</p></li>
+          <li><span class="num">5</span><h3>Build</h3><p>The team builds the pieces, one by one.</p><p class="when">Still to come</p></li>
+          <li><span class="num">6</span><h3>Test</h3><p>The team checks that everything works.</p><p class="when">Still to come</p></li>
+          <li><span class="num">7</span><h3>Ship</h3><p>The product goes live.</p><p class="when">Still to come</p></li>
+          <li><span class="num">8</span><h3>Improve</h3><p>The team learns and makes it better.</p><p class="when">Still to come</p></li>
+      </ol>
+    </section>
+    <section class="part">
+      <h2>Pieces of work</h2>
+      <dl class="numbers">
+        <div><dt>finished</dt><dd>6</dd></div>
+        <div><dt>in progress</dt><dd>1</dd></div>
+        <div><dt>planned yet</dt><dd>0</dd></div>
+      </dl>
+    </section>
+    <section class="part">
+      <h2>In progress</h2>
+      <div>
+        <p>What does the page look like?</p>
+        <p class="quiet">Started on <span class="nb">27 December 2026</span></p>
+      </div>
+    </section>
+    <section class="part">
+      <h2>Finished</h2>
+      <div class="titles">
+        <h3>27 December 2026, newest first</h3>
+        <ul>
+            <li>What does the page say about movement?</li>
+            <li>How does the page know the phase the project is in?</li>
+            <li>How does the page get its data, and how often?</li>
+            <li>Where is the page hosted?</li>
+            <li>Which data of a public repository and its board can a program read, and with which sign-in?</li>
+            <li>What can GitHub Pages and scheduled GitHub Actions runs do for a public repository on the free plan?</li>
+        </ul>
+      </div>
+    </section>
+    <section class="part">
+      <h2>Comes next</h2>
+      <p>Nothing is planned in pieces yet. The Plan step does that.</p>
+    </section>
+    <section class="part">
+      <h2>Release</h2>
+      <p>None yet. The first release comes at step 7, Ship.</p>
+    </section>
+    <p class="builders">For builders: <a href="https://github.com/ammfed/status-page-pilot">this project on GitHub</a></p>
+  </div>
+</main>
+
+<aside class="examples" aria-labelledby="ex-title">
+  <h2 id="ex-title">Examples of other states</h2>
+  <p>This strip is not part of the page. Its dates and numbers are examples.</p>
+  <div class="shelf">
+    <section>
+      <h3>Example: step 1 of 8</h3>
+      <div class="sample steps-only frame">
+    <ol class="journey">
+      <li class="now" aria-current="step">
+        <div class="open">
+          <div class="head">
+            <h4><span class="where">Now at step 1 of 8</span> <span class="name">Set up</span></h4>
+          </div>
+          <div class="facts">
+          <div class="fact">
+            <h5>Moving</h5>
+            <p>Last finished piece of work: <span class="nb">27 December 2026</span></p>
+          </div>
+          <div class="fact">
+            <h5>Nothing waits for you</h5>
+          </div>
+          </div>
+        </div>
+      </li>
+      <li class="next"><span class="mark"></span><span class="num">2</span><span class="name">Research</span><span class="state">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">3</span><span class="name">Prototype</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">4</span><span class="name">Plan</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">5</span><span class="name">Build</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">6</span><span class="name">Test</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">7</span><span class="name">Ship</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">8</span><span class="name">Improve</span><span class="state sr">Still to come</span></li>
+    </ol>
+      </div>
+    </section>
+    <section>
+      <h3>Example: step 5 of 8</h3>
+      <div class="sample steps-only frame">
+    <ol class="journey">
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">1</span><span class="name">Set up</span><span class="state">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">2</span><span class="name">Research</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">3</span><span class="name">Prototype</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">4</span><span class="name">Plan</span><span class="state sr">Finished</span></li>
+      <li class="now" aria-current="step">
+        <div class="open">
+          <div class="head">
+            <h4><span class="where">Now at step 5 of 8</span> <span class="name">Build</span></h4>
+          </div>
+          <div class="facts">
+          <div class="fact">
+            <h5>Moving</h5>
+            <p>Last finished piece of work: <span class="nb">27 December 2026</span></p>
+            <div class="count">
+              <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b></div>
+              <p><span class="nb">14 of 20 pieces of work</span> <span class="nb">finished in this step</span></p>
+            </div>
+          </div>
+          <div class="fact">
+            <h5>Nothing waits for you</h5>
+          </div>
+          </div>
+        </div>
+      </li>
+      <li class="next"><span class="mark"></span><span class="num">6</span><span class="name">Test</span><span class="state">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">7</span><span class="name">Ship</span><span class="state sr">Still to come</span></li>
+      <li class="next"><span class="mark"></span><span class="num">8</span><span class="name">Improve</span><span class="state sr">Still to come</span></li>
+    </ol>
+      </div>
+    </section>
+    <section>
+      <h3>Example: step 8 of 8</h3>
+      <div class="sample steps-only frame">
+    <ol class="journey">
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">1</span><span class="name">Set up</span><span class="state">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">2</span><span class="name">Research</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">3</span><span class="name">Prototype</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">4</span><span class="name">Plan</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">5</span><span class="name">Build</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">6</span><span class="name">Test</span><span class="state sr">Finished</span></li>
+      <li class="done"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12.4l3.4 3.4L17 9"/></svg></span><span class="num">7</span><span class="name">Ship</span><span class="state sr">Finished</span></li>
+      <li class="now" aria-current="step">
+        <div class="open">
+          <div class="head">
+            <h4><span class="where">Now at step 8 of 8</span> <span class="name">Improve</span></h4>
+          </div>
+          <div class="facts">
+          <div class="fact">
+            <h5>Moving</h5>
+            <p>Last finished piece of work: <span class="nb">27 December 2026</span></p>
+          </div>
+          <div class="fact">
+            <h5>Nothing waits for you</h5>
+          </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+      </div>
+    </section>
+  </div>
+  <div class="shelf small">
+    <section>
+      <h3>Example: movement is Slow</h3>
+      <div class="sample white fact">
+        <h4>Slow</h4>
+        <p>Last finished piece of work: <span class="nb">16 December 2026</span></p>
+      </div>
+    </section>
+    <section>
+      <h3>Example: movement is Stuck</h3>
+      <div class="sample white fact">
+        <h4 class="alert">Stuck</h4>
+        <p>Last finished piece of work: <span class="nb">5 December 2026</span></p>
+      </div>
+    </section>
+    <section>
+      <h3>Example: the reading is too old</h3>
+      <div class="sample pad">
+        <p class="warning"><strong>This page may be out of date</strong> Data read on <span class="nb">24 December 2026</span> <span class="nb">at 19:15 UTC</span></p>
+      </div>
+    </section>
+    <section>
+      <h3>Example: a release exists</h3>
+      <div class="sample deep release" id="example-release">
+        <h4>Version 1.0</h4>
+        <p class="quiet">Released on <span class="nb">15 February 2027</span></p>
+        <p>The status page is live for its first project.<br>It shows the eight steps and what waits for you.</p>
+        <a href="#example-release">Open the product</a>
+      </div>
+    </section>
+  </div>
+</aside>
+</body>
+</html>

@@ -14,11 +14,9 @@ Map: https://github.com/ammfed/status-page-pilot/issues/2
 
 Today a stakeholder asks the builder where the project stands. The builder stops work and writes a status message by hand, and the message is old the next day. A stakeholder who opens GitHub sees issues, labels and pull requests. These do not tell them what is finished, what comes next, or what waits for them.
 
-The stakeholder gave no single example. The need in their words: "meaningful visibility for me and for all the stakeholders".
+The stakeholder gave no single example. Their need, in their words: "meaningful visibility for me and for all the stakeholders".
 
 ## Done means
-
-Each line is something a person can do or see, and someone can check it.
 
 - [ ] A stakeholder opens one web address without a sign-in. The first screen names the phase the project is in and the date of the last finished piece of work.
 - [ ] A stakeholder sees what is finished, what is in progress and what comes next, in plain words with no GitHub terms.
@@ -38,17 +36,12 @@ Each line is something a person can do or see, and someone can check it.
 
 ## Out of scope
 
-- Private repositories.
-- A sign-in.
-- Changing anything on GitHub from the page.
-- E-mail or other notifications.
-- Several projects on one page.
-- Arabic.
-- Charts of history.
+- Private repositories. A sign-in. Changing anything on GitHub from the page.
+- E-mail or other notifications. Several projects on one page. Arabic. Charts of history.
 
 ## Real content
 
-The first version shows this project itself: the repository `ammfed/status-page-pilot` and its board, https://github.com/users/ammfed/projects/13. Its phases, decisions, tickets, pull requests and releases are the real names, dates and texts on the page.
+The first version shows this project itself: the repository `ammfed/status-page-pilot` and its board, https://github.com/users/ammfed/projects/13. They hold the real names, dates and texts.
 
 ## Screens
 
@@ -58,7 +51,6 @@ The product has screens.
 
 - Where the page is hosted.
 - How the page reads the board without a sign-in.
-- How often the data refreshes, and what does the refresh.
+- How often the data refreshes.
 - What shows that a project is stuck.
-- Which plain words replace the GitHub terms.
 - The look of the page.

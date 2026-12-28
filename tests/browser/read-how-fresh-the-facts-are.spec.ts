@@ -4,9 +4,13 @@ const READ_AT = "2026-12-31T23:59:30Z";
 const WARNING =
   "These facts are more than 24 hours old. They were read on 31 December 2026 at 23:59 UTC.";
 
-test("a reader finds the time of the reading on the first screen, in UTC", async ({ open }) => {
+test("a reader finds the time of the reading in UTC, on the first screen of a laptop and under the plan of a phone", async ({
+  open,
+}, { project }) => {
   const page = await open({ readAt: READ_AT });
-  await expect(page.getByText("Facts read: 31 December 2026 at 23:59 UTC")).toBeInViewport();
+  const time = page.getByText("Facts read: 31 December 2026 at 23:59 UTC");
+  await expect(time).toBeVisible();
+  if (project.name === "laptop") await expect(time).toBeInViewport();
 });
 
 test("a reader who opens the page 23 hours after the reading sees no warning", async ({ open }) => {
@@ -47,7 +51,7 @@ test.describe("without scripts", () => {
 
   test("the page still shows the time of the reading", async ({ open }) => {
     const page = await open({ readAt: READ_AT, openedAt: "2027-01-02T00:59:30Z" });
-    await expect(page.getByText("Facts read: 31 December 2026 at 23:59 UTC")).toBeInViewport();
+    await expect(page.getByText("Facts read: 31 December 2026 at 23:59 UTC")).toBeVisible();
     await expect(page.getByText("These facts are more than 24 hours old.")).toBeHidden();
   });
 });

@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { recorded } from "../facts/recorded.ts";
-import { atImprove, decision, withDecisions } from "../facts/states.ts";
+import {
+  atImprove,
+  decision,
+  fewParts,
+  manyParts,
+  noParts,
+  withDecisions,
+} from "../facts/states.ts";
 import { expect, PRODUCTION, type Site, STAGING, test } from "./site.ts";
 
 // The widest first screen: the word Stuck, and the note for old facts.
@@ -10,8 +17,11 @@ const states: [state: string, site: () => Site][] = [
   ["nothing waits and there is no release", () => ({})],
   ["one decision waits", () => ({ facts: withDecisions(recorded(), 1) })],
   ["five decisions wait and there is a release", () => ({ facts: withDecisions(atImprove(), 5) })],
-  ["nothing waits and there is a release", () => ({ facts: atImprove() })],
+  ["every part works, nothing waits and there is a release", () => ({ facts: atImprove() })],
   ["the project is stuck and the facts are old", () => TROUBLE],
+  ["no parts are planned", () => ({ facts: noParts() })],
+  ["there are 23 parts", () => ({ facts: manyParts() })],
+  ["there are 3 parts", () => ({ facts: fewParts() })],
 ];
 
 // A title of 70 letters, and a word that no line can hold.

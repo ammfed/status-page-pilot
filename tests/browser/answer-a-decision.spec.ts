@@ -97,7 +97,7 @@ test("with no decision, the page says that nothing waits and shows no button", a
   await expect(panel).toHaveCSS("border-block-start-style", "solid");
   await expect(panel).toHaveCSS("border-block-start-color", INK);
   await expect(panel.getByRole("link")).toHaveCount(0);
-  await expect(page.getByText("Answer")).toHaveCount(0);
+  await expect(page.getByText("Answer", { exact: true })).toHaveCount(0);
 });
 
 test("the panel stands directly after the step, in the same place of the page", async ({

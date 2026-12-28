@@ -81,13 +81,31 @@ ol {
   margin-inline: auto;
 }
 
+/* The first screen. Its order is fixed here: name, count, plan, facts row, time of the reading. */
 .screen {
+  display: flex;
+  flex-direction: column;
   padding-block: 1.7rem 1.4rem;
+  /* The plan takes its unit from this width, and not from the window, which can hold a scroll bar. */
+  container-type: inline-size;
 }
 
 header {
+  display: grid;
+  /* The second column is for a note at the top end, such as the one for old facts. */
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  margin-block-end: 1rem;
+}
+
+.who,
+.how {
   display: flex;
+  grid-column: 1;
   align-items: baseline;
+}
+
+.who {
   gap: 1rem;
 }
 
@@ -98,13 +116,44 @@ h1 {
   letter-spacing: -0.016em;
 }
 
-header p {
+.who p {
   font-size: var(--summary);
   line-height: 1.25;
 }
 
-.fact {
+.how {
+  gap: 1.25rem;
+  margin-block-start: 0.35rem;
+}
+
+.count {
+  font-size: 3.75rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.026em;
+  color: var(--works);
+  white-space: nowrap;
+}
+
+.next {
+  font-size: 1.4375rem;
+  line-height: 1.25;
+}
+
+/* The facts row under the plan: movement, step, then the panel for what waits. Each column may get
+   narrower than its longest word, which then breaks. */
+.facts {
+  display: grid;
+  order: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 35rem;
+  gap: 2rem;
+  align-items: baseline;
   margin-block-start: 1.25rem;
+}
+
+/* Three questions with their buttons need more room than one. */
+.facts:has(.trio) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 41rem;
 }
 
 .fact h2 {
@@ -138,8 +187,9 @@ header p {
   display: inline-block;
 }
 
-/* The time of the reading, under the facts. */
+/* The time of the reading, under the facts on a laptop and under the plan on a phone. */
 .read-at {
+  order: 2;
   margin-block-start: 1rem;
   color: var(--quiet);
   font-size: 1.0625rem;
@@ -147,11 +197,6 @@ header p {
 
 /* The note for old facts: at the top end of the header, and above everything on a phone. */
 .old {
-  order: 1;
-  flex: none;
-  align-self: flex-start;
-  margin-inline-start: auto;
-  /* The same place in a header that is a grid, as the design has it. */
   grid-column: 2;
   grid-row: 1 / 3;
   padding: 0.7rem 1.1rem 0.8rem;
@@ -176,6 +221,10 @@ header p {
   font-weight: 750;
   line-height: 1.1;
   letter-spacing: -0.016em;
+}
+
+.below > * + * {
+  margin-block-start: 3.75rem;
 }
 
 /* One wall through all eight steps: solid, orange, then dashed. */
@@ -247,7 +296,6 @@ header p {
 
 /* The panel for what waits: ink while a decision waits, paper with a thin line when none does. */
 .panel {
-  margin-block-start: 1.25rem;
   padding-block: 1.1rem 1.2rem;
   padding-inline: 1.5rem 1.25rem;
   background: var(--ink);
@@ -376,7 +424,6 @@ header p {
 
 /* Every decision, when the first screen cannot hold them all: rows with a thin line. */
 .decisions {
-  margin-block-end: 3.75rem;
   scroll-margin-block-start: 1.5rem;
 }
 
@@ -394,10 +441,6 @@ header p {
 }
 
 /* The newest release, or the sentence that says when the first one comes. */
-.release {
-  margin-block-start: 3.75rem;
-}
-
 .release h3 {
   margin-block-start: 0.9rem;
   font-size: 1.25rem;
@@ -422,6 +465,205 @@ header p {
   font-size: 1.125rem;
 }
 
+/* The floor plan: a room for each part. `src/page/rooms.ts` gives each place, in units of 1/1200
+   of the width, and `page.ts` writes them into the page: --x --y --w --d for a room, with a q
+   before the name on a phone, and for the plan its depth --h, on a phone --ph, the sizes of
+   title --fs, sentence --fx and state --fw, and the space round them --py --px. */
+.plan {
+  --u: calc(100cqw / 1200);
+  position: relative;
+  height: calc(var(--h) * var(--u));
+}
+
+.plan svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plan .phone {
+  display: none;
+}
+
+.wall {
+  fill: var(--ink);
+  shape-rendering: crispEdges;
+}
+
+.ground {
+  fill: var(--ground);
+}
+
+.floor.works {
+  fill: var(--works);
+}
+
+.floor.now {
+  fill: var(--now-floor);
+}
+
+.edge {
+  fill: var(--now);
+}
+
+.dash {
+  stroke: var(--dash);
+  stroke-width: 2;
+}
+
+.room {
+  position: absolute;
+  inset-block-start: calc(var(--y) * var(--u));
+  inset-inline-start: calc(var(--x) * var(--u));
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--d) * var(--u));
+  padding: calc(var(--py) * var(--u)) calc(var(--px) * var(--u));
+}
+
+.room p {
+  font-size: calc(var(--fx) * var(--u));
+  line-height: 1.28;
+}
+
+.room .title {
+  font-size: calc(var(--fs) * var(--u));
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -0.008em;
+}
+
+.room .text {
+  margin-block-start: 0.3em;
+}
+
+/* The state stands on the bottom line of its room. */
+.room .status {
+  margin-block-start: auto;
+  padding-block-start: 0.2em;
+  font-size: calc(var(--fw) * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Each room paints its floor once more under its words. The drawing has the same color there, so
+   nothing changes for the eye, but the words keep their ground when the drawing is missing. */
+.room {
+  background: var(--ground) content-box;
+}
+
+.room.works {
+  background-color: var(--works);
+  color: var(--paper);
+}
+
+.room.works .text {
+  color: var(--on-works);
+}
+
+.room.now {
+  background-color: var(--now-floor);
+}
+
+.room.now .status {
+  margin-block: 0 0.3em;
+  padding: 0;
+  font-weight: 750;
+}
+
+.many .now .status {
+  margin-block-end: 3px;
+}
+
+.room.later {
+  color: var(--quiet);
+}
+
+.room.later .status {
+  font-weight: 450;
+}
+
+/* "Being made now" stands above its title, a little larger, where rooms have the space. */
+.plan:not(.many) .now .status {
+  font-size: calc(var(--fw) * 1.18 * var(--u));
+}
+
+/* No parts are planned yet: the outer line alone, with the sentence about the product in it. */
+.plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 2.6rem;
+}
+
+/* The words stand above the drawing, on a ground of their own, so that a tool can check their contrast. */
+.plot .words {
+  position: relative;
+  padding-block: 0.25rem;
+  background: var(--ground);
+}
+
+.plot p {
+  margin-block-start: 0.6rem;
+  font-size: 1.4375rem;
+  line-height: 1.25;
+}
+
+.plot .big {
+  margin: 0;
+  font-size: 2.875rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* A list below the first screen: rows with a thin line, the title at the start, a date or a state at the end. */
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 5rem;
+}
+
+.list {
+  margin-block-start: 0.9rem;
+}
+
+.list li {
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 0.65rem;
+  border-block-start: 1.5px solid var(--ink);
+}
+
+.list .title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.list .end {
+  white-space: nowrap;
+}
+
+.more .list {
+  columns: 2;
+  column-gap: 4rem;
+}
+
+.more .list li {
+  break-inside: avoid;
+}
+
+.none {
+  margin-block-start: 0.9rem;
+  font-size: 1.25rem;
+}
+
 @media (max-width: 1099px) {
   :root {
     --name: 1.5rem;
@@ -441,12 +683,41 @@ header p {
     padding-block: 1.1rem 1.25rem;
   }
 
-  header {
+  header,
+  .who,
+  .how {
     display: block;
   }
 
-  header p {
+  header {
+    margin-block-end: 0.8rem;
+  }
+
+  .who p,
+  .next {
     margin-block-start: 0.2rem;
+  }
+
+  .how {
+    margin-block-start: 0.7rem;
+  }
+
+  .count {
+    font-size: 2.5rem;
+    white-space: normal;
+  }
+
+  .next {
+    font-size: 1.125rem;
+  }
+
+  /* Movement and step side by side, the panel under them, and all of it above the plan. */
+  .facts,
+  .facts:has(.trio) {
+    order: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1rem;
+    margin-block: 0 1rem;
   }
 
   .fact p {
@@ -461,6 +732,10 @@ header p {
 
   .below {
     padding-block: 2rem;
+  }
+
+  .below > * + * {
+    margin-block-start: 2.5rem;
   }
 
   .steps {
@@ -498,6 +773,7 @@ header p {
   }
 
   .panel {
+    grid-column: 1 / -1;
     padding-block: 0.75rem 0.85rem;
     padding-inline: 1rem 0.8rem;
   }
@@ -532,21 +808,105 @@ header p {
     font-size: 1.0625rem;
   }
 
-  .decisions {
-    margin-block-end: 2.5rem;
-  }
-
   .decisions li,
   .release h3,
   .release p {
     font-size: 1.125rem;
   }
 
-  .release {
-    margin-block-start: 2.5rem;
-  }
-
   .release .day {
     font-size: 1rem;
+  }
+
+  /* The floor plan on a phone, in units of 1/358 of the width. The sizes are those that
+     `src/page/rooms.ts` counts with for a phone, and the sentence is half a pixel smaller. */
+  .plan {
+    --u: calc(100cqw / 358);
+    height: calc(var(--ph) * var(--u));
+  }
+
+  .plan .laptop {
+    display: none;
+  }
+
+  .plan .phone {
+    display: block;
+  }
+
+  .dash {
+    stroke-width: 1.5;
+  }
+
+  .room {
+    --fs: 18;
+    --fx: 15.5;
+    --fw: 15;
+    --py: 11;
+    --px: 13;
+    inset-block-start: calc(var(--qy) * var(--u));
+    inset-inline-start: calc(var(--qx) * var(--u));
+    width: calc(var(--qw) * var(--u));
+    height: calc(var(--qd) * var(--u));
+  }
+
+  .room .text {
+    margin-block-start: 0.15em;
+  }
+
+  /* Many parts: one row for each, with the state at the end of the row. */
+  .many .room {
+    --fs: 16;
+    --fw: 14.5;
+    --py: 9;
+    flex-direction: row;
+    gap: 0.6em;
+    justify-content: space-between;
+  }
+
+  .many .room .status {
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .many .room.now {
+    flex-direction: column;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .many .room.now .status {
+    margin-block-end: 3px;
+    line-height: 1.25;
+  }
+
+  .plan:not(.many) .now .status {
+    font-size: calc(var(--fw) * 1.08 * var(--u));
+  }
+
+  .plot {
+    padding-inline: 1.5rem;
+  }
+
+  .plot p {
+    font-size: 1.125rem;
+  }
+
+  .plot .big {
+    font-size: 1.625rem;
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .list li {
+    display: block;
+  }
+
+  .more .list {
+    columns: 1;
   }
 }

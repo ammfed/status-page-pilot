@@ -6,7 +6,15 @@ import { writeSite } from "../../src/build.ts";
 import type { Config } from "../../src/config.ts";
 import type { Facts } from "../../src/reading/facts.ts";
 import { recorded, repository } from "../facts/recorded.ts";
-import { READ_AT } from "../facts/states.ts";
+import {
+  atImprove,
+  fewParts,
+  manyParts,
+  noParts,
+  READ_AT,
+  reopen,
+  withDecisions,
+} from "../facts/states.ts";
 
 export const PRODUCTION = "https://site.example/status-page-pilot/";
 export const STAGING = `${PRODUCTION}staging/`;
@@ -26,6 +34,29 @@ export type Site = {
   /** The time on the reader's clock when the page opens. The same as `readAt` when left out. */
   openedAt?: string;
 };
+
+// The widest first screen: the word Stuck, and the note for old facts.
+export const TROUBLE = { readAt: "2027-10-10T08:00:00Z", openedAt: "2027-10-12T08:00:00Z" };
+
+function nothingFinished(): Facts {
+  const facts = recorded();
+  for (const each of facts.issues) reopen(each);
+  return facts;
+}
+
+/** Each state of the page that `docs/design.md` names. */
+export const STATES: [state: string, site: () => Site][] = [
+  ["nothing waits and there is no release", () => ({})],
+  ["one decision waits", () => ({ facts: withDecisions(recorded(), 1) })],
+  ["five decisions wait and there is a release", () => ({ facts: withDecisions(atImprove(), 5) })],
+  ["every part works, nothing waits and there is a release", () => ({ facts: atImprove() })],
+  ["the project is slow", () => ({ readAt: "2027-01-04T00:00:00Z" })],
+  ["the project is stuck and the facts are old", () => TROUBLE],
+  ["nothing is finished yet", () => ({ facts: nothingFinished() })],
+  ["no parts are planned", () => ({ facts: noParts() })],
+  ["there are 23 parts", () => ({ facts: manyParts() })],
+  ["there are 3 parts", () => ({ facts: fewParts() })],
+];
 
 /** `open` builds the page from facts with the real program and opens it as the host serves it. */
 export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
@@ -55,7 +86,14 @@ export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
   },
 });
 
-type Reached = { name: string; outline: string; width: number; height: number; top: number };
+type Reached = {
+  name: string;
+  outline: string;
+  width: number;
+  height: number;
+  top: number;
+  left: number;
+};
 
 /** Walks through the whole page with the Tab key, and tells what it reached inside `within`. */
 export async function focusOrder(page: Page, within: string): Promise<Reached[]> {
@@ -65,7 +103,7 @@ export async function focusOrder(page: Page, within: string): Promise<Reached[]>
     await page.keyboard.press("Tab");
     const at = await page.evaluate(`{
       const { activeElement: element, scrollingElement: scroll } = document;
-      const { width, height, top } = element.getBoundingClientRect();
+      const { width, height, top, left } = element.getBoundingClientRect();
       const { outlineColor, outlineStyle, outlineWidth } = getComputedStyle(element);
       element.closest(${JSON.stringify(within)}) && {
         name: element.ariaLabel ?? element.textContent,
@@ -73,6 +111,7 @@ export async function focusOrder(page: Page, within: string): Promise<Reached[]>
         width,
         height,
         top: top + scroll.scrollTop,
+        left,
       };
     }`);
     if (at) reached.push(at as Reached);

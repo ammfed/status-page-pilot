@@ -50,6 +50,8 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 6. In a room, the title and the sentence start at the top start corner, and the state stands on the bottom line. Only "Being made now" stands above its title, so that nobody reads the title as a button.
 7. The first screen holds one picture and at most three facts. Lists stand below it.
 8. Sides come from logical properties, so that the layout mirrors for a language that is read from right to left.
+9. Nothing on the page moves: no transition, no animation and no smooth scroll. So the page needs no second form for a reader who asked for less motion.
+10. Every link shows a line of 3 px around it when the keyboard reaches it, and the Tab key reaches the links in the order of reading.
 
 ## Patterns
 
@@ -67,6 +69,7 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 | The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `src/page/steps.ts`, and `.steps` in `src/page/styles.css` |
 | The release, below the first screen | Beside the finished parts: its name, its date, the first paragraph of its notes and a link to the product. Without a release, the sentence that says when the first one comes | `releaseSection` in `src/page/release.ts`, and `.release` in `src/page/styles.css` |
 | The end of the page | The time of the reading at the start and the link for builders at the end | `src/page/foot.ts`, and `.foot` in `src/page/styles.css` |
+| A reader who sets their own colors (forced colors) | The browser draws text in the reader's colors and removes every background. The drawing of the plan and the wall of the steps name those colors: lines in the color of the text, and what is being made in the color of a selection. No floor is filled. What only a background marked, such as the panel in `ink` and a button, gets a line that takes no space | `@media (forced-colors: active)` at the end of `src/page/styles.css` |
 | A list, such as finished parts | Rows with a thin line between them, the title at the start and the date at the end, newest first | `finishedParts` in `src/page/parts.ts`, and `.list` in `src/page/styles.css` |
 
 When a ticket needs a pattern that is not here, build it in the spirit of the rules above. `AGENTS.md` says where a new pattern is recorded.

@@ -12,9 +12,12 @@ export function readAtLine(status: Status): Html {
   return html`<p class="read-at">${factsRead(status)}</p>`;
 }
 
-/** The finished page hides this note, and `age.js` shows it by the reader's clock. */
+/**
+ * The finished page hides the note, and `age.js` shows it by the reader's clock. Its region is never
+ * hidden, because a screen reader announces only what is added to a region that it already knows.
+ */
 export function oldFactsNote({ readAt }: Status): Html {
-  return html`<p class="old" hidden><strong>These facts are more than 24 hours old.</strong> They were read on ${timeOf(readAt)}.</p>`;
+  return html`<div class="age" role="status"><p class="old" hidden><strong>These facts are more than 24 hours old.</strong> They were read on ${timeOf(readAt)}.</p></div>`;
 }
 
 function timeOf(readAt: string): Html {

@@ -51,12 +51,14 @@ test("a reader who opens the page 25 hours after the reading is warned before an
   else expect(note.y + note.height).toBeLessThanOrEqual(name.y);
 });
 
-test("a page that stays open warns when its facts grow old", async ({ open }) => {
+test("a page that stays open announces when its facts grow old", async ({ open }) => {
   const page = await open({ readAt: READ_AT, openedAt: "2027-01-01T22:59:30Z" });
-  const warning = page.getByText("These facts are more than 24 hours old.");
-  await expect(warning).toBeHidden();
+  // A screen reader announces what comes into a status region, so the region is there before it.
+  const region = page.getByRole("status");
+  await expect(region).toMatchAriaSnapshot(`- status`);
+  await expect(region).toHaveText("", { useInnerText: true });
   await page.clock.fastForward("02:00:00");
-  await expect(warning).toBeVisible();
+  await expect(region).toHaveText(WARNING, { useInnerText: true });
 });
 
 test.describe("without scripts", () => {

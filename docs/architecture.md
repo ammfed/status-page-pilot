@@ -33,7 +33,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 
 ## Data
 
-`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps, the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
+`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps, the parts, the movement, the decisions, the release and the time of the reading. The parts stand in the order of their issue numbers, and not in the order to which somebody drags the tickets on GitHub, so a room never moves. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
 
 ## Where code goes
 

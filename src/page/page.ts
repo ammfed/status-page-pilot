@@ -54,8 +54,8 @@ ${movementFact(status)}
 </section>
 ${waitingPanel(config, status)}
 </div>
-${plan}
 ${readAtLine(status)}
+${plan}
 </div>
 <div class="below">
 ${partsWithSentences(parts)}

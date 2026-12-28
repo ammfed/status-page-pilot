@@ -44,7 +44,7 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 
 1. The order of importance is always: how much works, is it moving, what waits for the reader. The name and the sentence about the product share the first line. The count stands under them, directly above the plan, because it is the title of the plan.
 2. On a laptop the plan has the full width. Under it stand movement, step and the panel for what waits, in that order and on one baseline, and then the time of the reading.
-3. Below 1100 px there is one column: name, count, movement and step side by side, the panel, the plan, then the time of the reading. So a phone shows every answer above the first room.
+3. Below 1100 px there is one column: name, count, movement and step side by side, the panel, the time of the reading, then the plan, with the same space above and below the time. So a phone shows every answer, and how fresh it is, above the first room.
 4. A room never moves. Its place follows from the order of the plan, and only its state changes, so that a reader who comes back finds it again.
 5. Every room has the same share of the floor, so that its size does not say that it is more important. Only a title that needs more lines changes this.
 6. In a room, the title and the sentence start at the top start corner, and the state stands on the bottom line. Only "Being made now" stands above its title, so that nobody reads the title as a button.

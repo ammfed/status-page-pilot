@@ -125,7 +125,7 @@ test("the facts stand under the plan on a laptop and above it on a phone", async
   const [movement, step] = [await top(".movement h2"), await top(".fact:not(.movement) h2")];
   expect(Math.abs(movement - step)).toBeLessThan(1);
   if (project.name === "phone") {
-    await inOrder(["header", ".movement", ".panel", ".plan", ".read-at"]);
+    await inOrder(["header", ".movement", ".panel", ".read-at", ".plan"]);
   } else {
     await inOrder(["header", ".plan", ".facts", ".read-at"]);
     // The three stand on one baseline.

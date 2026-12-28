@@ -4,13 +4,22 @@ const READ_AT = "2026-12-31T23:59:30Z";
 const WARNING =
   "These facts are more than 24 hours old. They were read on 31 December 2026 at 23:59 UTC.";
 
-test("a reader finds the time of the reading in UTC, on the first screen of a laptop and under the plan of a phone", async ({
-  open,
-}, { project }) => {
+test("a reader finds the time of the reading in UTC on the first screen", async ({ open }, {
+  project,
+}) => {
   const page = await open({ readAt: READ_AT });
   const time = page.locator(".screen").getByText("Facts read: 31 December 2026 at 23:59 UTC");
-  await expect(time).toBeVisible();
-  if (project.name === "laptop") await expect(time).toBeInViewport();
+  await expect(time).toBeInViewport({ ratio: 1 });
+  const [line, facts, plan] = await Promise.all(
+    [time, page.locator(".facts"), page.locator(".plan")].map((each) => each.boundingBox()),
+  );
+  if (!line || !facts || !plan) throw new Error("The line, the facts and the plan must be there");
+  const above = line.y - (facts.y + facts.height);
+  expect(above).toBeGreaterThan(0);
+  if (project.name === "laptop") return;
+  // On a phone the line stands between the panel and the plan, with the same space on both sides.
+  const below = plan.y - (line.y + line.height);
+  expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
 });
 
 test("a reader who opens the page 23 hours after the reading sees no warning", async ({ open }) => {

@@ -43,7 +43,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A rule | `src/status/` | one file for each fact on the page: `step.ts`, `movement.ts`. `status.ts` holds the type `Status` and joins the rules |
 | Which issues belong to the map, the spec and the acceptance, and which are pieces of work | `src/status/work.ts` | one function for each group. Every rule uses these |
 | A section of the page, with its words | `src/page/` | one file for each section: `steps.ts`, `parts.ts`. `page.ts` holds the frame and puts the sections in order |
-| The rule for the rooms of the floor plan, and the widths of letters it counts with | `src/page/rooms.ts`, `src/page/letters.ts` | A browser test compares the widths with the typeface |
+| The rule for the rooms of the floor plan, and the widths of letters it counts with | `src/page/rooms.ts`, `src/page/letters.ts` | A browser test compares the widths with the typeface. Browsers differ by up to 2 percent, so `styles.css` lets title and sentence reach that far into the space at the end of the line |
 | Words that several sections use, such as a date | `src/page/words.ts` | `<what>InWords` |
 | Colors, sizes, spaces | `src/page/styles.css` | custom properties with the token names of `docs/design.md`. Only the places of the rooms, which follow from the facts, stand in a `style` element of the page. The security policy refuses `style` attributes |
 | A file that the page loads, such as a typeface, a picture or its script | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/`. The script is plain JavaScript, because nothing compiles it. `writeSite` in the same file writes `index.html` and `read-at.txt` |

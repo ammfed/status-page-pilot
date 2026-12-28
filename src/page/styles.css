@@ -557,6 +557,14 @@ h1 {
   margin-block-start: 0.3em;
 }
 
+/* One browser draws the same text up to 2 percent wider than another. The rule for the rooms
+   counts the lines once, so a title that fills its line would take a line more there and push the
+   state against the wall. Title and sentence may reach that far into the space at the end of the
+   line, and not further than two fifths of it. */
+.room :is(.title, .text) {
+  margin-inline-end: max(-2%, calc(var(--px) * -0.4 * var(--u)));
+}
+
 /* The state stands on the bottom line of its room. */
 .room .status {
   margin-block-start: auto;
@@ -918,6 +926,11 @@ h1 {
     flex-direction: row;
     gap: 0.6em;
     justify-content: space-between;
+  }
+
+  /* In a row the state stands beside the title, so the title keeps its own width. */
+  .many .room:not(.now) .title {
+    margin-inline-end: 0;
   }
 
   .many .room .status {

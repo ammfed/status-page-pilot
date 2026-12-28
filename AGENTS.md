@@ -49,8 +49,10 @@ When the shared record and a ticket disagree, name the difference in the pull re
   | `npm run types`                               | Type check                                                        |
   | `npm test`, `node --test tests/step.test.ts`  | Rules and readings, and one file of them                          |
   | `npm run test:browser`                        | The finished page in Chrome, at phone and laptop width            |
+  | `CI=1 npm run test:browser`                   | The same in the browser of the pipeline, which draws text wider   |
   | `GITHUB_TOKEN=$(gh auth token) npm run build` | The page with the real facts, in `dist/`                          |
 
+- When you change the layout of the page, run the browser tests in both browsers. `npx playwright install --only-shell chromium` installs the browser of the pipeline once. It draws the same text up to 2 percent wider than Chrome, so a title that fills its line in Chrome can take a line more there.
 - Do what the ticket asks, so that the pull request stays small enough to review. List other work you noticed at the end of the pull request, for a new ticket.
 - A risky change (stored data, sign-in, payments, deletion) gets as much checking as it needs, because a mistake there is hard to undo. Say in the pull request what you checked, so that the reviewer can judge it.
 - A review runs in a clean session that reads the change, the ticket and the shared record. The session that wrote the code judges it too kindly.

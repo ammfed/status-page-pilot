@@ -39,16 +39,18 @@ async function build(
     encoding: "utf8",
   });
   const page = await readFile(join(folder, "dist/index.html"), "utf8");
+  const readAtFile = await readFile(join(folder, "dist/read-at.txt"), "utf8").catch(() => null);
   await rm(folder, { recursive: true });
-  return { ...run, page };
+  return { ...run, page, readAtFile };
 }
 
 test("a complete reading writes the page with the time of the reading", async () => {
   const before = Date.now();
-  const { status, stdout, page } = await build();
+  const { status, stdout, page, readAtFile } = await build();
   assert.equal(status, 0);
   const readAt = Date.parse(page.match(/<p class="read-at">.*datetime="([^"]+)"/)?.[1] ?? "");
   assert.ok(readAt >= before && readAt <= Date.now(), "The page holds the time of this run");
+  assert.equal(readAtFile, `${new Date(readAt).toISOString()}\n`);
   assert.ok(stdout.startsWith(`${PILOT.repository} read at `));
   assert.match(stdout, / read at \S+: 17 issues, 0 releases\n$/);
 });

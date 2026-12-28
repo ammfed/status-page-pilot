@@ -23,6 +23,8 @@ export async function writeSite(
     await cp(join(import.meta.dirname, "page", file), join(folder, file), { recursive: true });
   }
   await writeFile(join(folder, "index.html"), page);
+  // For `publish.sh`, which keeps a slower run from replacing newer facts.
+  await writeFile(join(folder, "read-at.txt"), `${readAt}\n`);
 }
 
 async function main() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts the finished page onto the branch gh-pages. The workflows deploy and refresh both run it.
 #
-#   site/    the finished page
+#   site/    the finished page, with the time of its reading in read-at.txt
 #   pages/   a checkout of the branch gh-pages that may push
 #   TARGET   staging or production
 #   COMMIT   the commit that the page was built from
@@ -30,10 +30,20 @@ echo "$COMMIT" > site/commit.txt
 git -C pages config user.name "github-actions[bot]"
 git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+reading_in() { cat "$1/read-at.txt" 2>/dev/null || true; }
+
 for _ in 1 2 3 4 5; do
   # A deploy may have come first. Its code stays, and the next refresh takes it.
   if [ "${REFRESH:-}" = true ] && [ "$(cat "$folder/commit.txt" 2>/dev/null)" != "$COMMIT" ]; then
     echo "::notice::$TARGET does not run $COMMIT, so this refresh leaves it as it is"
+    echo "published=false" >> "${GITHUB_OUTPUT:-/dev/null}"
+    exit 0
+  fi
+  # ISO times in UTC sort as text. Code from before this file existed writes none, and then the
+  # refresh publishes.
+  if [ "${REFRESH:-}" = true ] && [ -f site/read-at.txt ] &&
+    [[ "$(reading_in "$folder")" > "$(reading_in site)" ]]; then
+    echo "::notice::$TARGET already holds a later reading, so this refresh leaves it as it is"
     echo "published=false" >> "${GITHUB_OUTPUT:-/dev/null}"
     exit 0
   fi

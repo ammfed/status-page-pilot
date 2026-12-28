@@ -157,6 +157,50 @@ test("a refresh for a commit that the target no longer runs changes nothing", {
   });
 });
 
+const EARLIER = "2026-12-28T14:15:00.000Z";
+const LATER = "2026-12-28T14:20:00.000Z";
+
+for (const [target, folder] of [
+  ["production", ""],
+  ["staging", STAGING],
+] as const) {
+  test(`a refresh of ${target} with an older reading changes nothing`, { skip }, async () => {
+    await withRemote({ ...BOTH, [`${folder}read-at.txt`]: `${LATER}\n` }, async (remote) => {
+      const before = remote.head();
+      const publish = await remote.checkout({ "index.html": "Old", "read-at.txt": `${EARLIER}\n` });
+      publish({ target, commit: OLD, refresh: true });
+      assert.equal(remote.head(), before);
+    });
+  });
+}
+
+test("a refresh with a newer reading replaces the page", { skip }, async () => {
+  await withRemote({ ...BOTH, "read-at.txt": `${EARLIER}\n` }, async (remote) => {
+    const publish = await remote.checkout({ "index.html": "New", "read-at.txt": `${LATER}\n` });
+    publish({ target: "production", commit: OLD, refresh: true });
+    assert.equal(remote.read("index.html"), "New");
+    assert.equal(remote.read("read-at.txt"), `${LATER}\n`);
+  });
+});
+
+test("a refresh of code that writes no time of the reading replaces the page", {
+  skip,
+}, async () => {
+  await withRemote(BOTH, async (remote) => {
+    const publish = await remote.checkout({ "index.html": "New" });
+    publish({ target: "production", commit: OLD, refresh: true });
+    assert.equal(remote.read("index.html"), "New");
+  });
+});
+
+test("a deploy with an older reading still brings its code", { skip }, async () => {
+  await withRemote({ ...BOTH, "read-at.txt": `${LATER}\n` }, async (remote) => {
+    const publish = await remote.checkout({ "index.html": "New", "read-at.txt": `${EARLIER}\n` });
+    publish({ target: "production", commit: NEW });
+    assert.equal(remote.read("index.html"), "New");
+  });
+});
+
 test("a push that loses a race arrives on the second try, beside the page that won", {
   skip,
 }, async () => {

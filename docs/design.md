@@ -44,7 +44,7 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 
 1. The order of importance is always: how much works, is it moving, what waits for the reader. The name and the sentence about the product share the first line. The count stands under them, directly above the plan, because it is the title of the plan.
 2. On a laptop the plan has the full width. Under it stand movement, step and the panel for what waits, in that order and on one baseline, and then the time of the reading.
-3. Below 1100 px there is one column: name, count, movement and step side by side, the panel, then the plan. So a phone shows every answer above the first room.
+3. Below 1100 px there is one column: name, count, movement and step side by side, the panel, the plan, then the time of the reading. So a phone shows every answer above the first room.
 4. A room never moves. Its place follows from the order of the plan, and only its state changes, so that a reader who comes back finds it again.
 5. Every room has the same share of the floor, so that its size does not say that it is more important. Only a title that needs more lines changes this.
 6. In a room, the title and the sentence start at the top start corner, and the state stands on the bottom line. Only "Being made now" stands above its title, so that nobody reads the title as a button.
@@ -60,10 +60,13 @@ The tokens live in code at `src/page/styles.css`. Use them by name, because a va
 | No parts are planned yet | A lower plan with only the dashed outer line. In it the sentence about the product, large, and "Step 4, Plan, names its parts." In the place of the count stands "No parts planned yet" | `emptyPlan` in `src/page/parts.ts`, and `.plot` in `src/page/styles.css` |
 | Movement | The word as a fact, with the date of the last finished part under it. Stuck stands in white on `ink` | `src/page/movement.ts`, and `.stuck` in `src/page/styles.css` |
 | Nothing is finished yet | "Nothing finished yet" in the place of the word, because the three words need a finished piece of work | `src/page/movement.ts` |
+| The step | "Step 5 of 8: Build" as a fact, and under it the line of that step from the list of the eight steps, such as "The team makes the parts, one by one." This holds for every step. It replaces "The first release comes at step 7, Ship." of the chosen page, because the section about the release says that | `currentStep` in `src/page/steps.ts`, and `.fact` in `src/page/styles.css` |
 | Decisions wait | A panel in `ink`, the strongest call on the page: the count, each question, and a white button "Answer" for each one, the one that waits longest first. With more than three, the first three and a link "See all 5" to a list below | `src/page/decisions.ts`, and `.panel` and `.decisions` in `src/page/styles.css` |
 | Nothing waits | "Nothing waits for you" in a white panel with a thin line, with no button. When a release exists, the panel holds it, with the button "Open the product" | `waitingPanel` in `src/page/decisions.ts` and `releasePanel` in `src/page/release.ts`, and `.panel.quiet` in `src/page/styles.css` |
-| The facts are older than 24 hours | A note in `ink` at the top end beside the count, and above everything on a phone, with the date of the reading | `src/page/reading.ts` writes it hidden, `src/page/age.js` shows it, and `.old` in `src/page/styles.css` |
+| The facts are older than 24 hours | A note in `ink` at the top end beside the count, and above everything on a phone and on a laptop narrower than 1280 px, with the date of the reading. While it shows, the first screen leaves out the line "Facts read" | `src/page/reading.ts` writes it hidden, `src/page/age.js` shows it, and `.old` in `src/page/styles.css` |
 | The eight steps | One wall that runs through all steps: solid, orange, dashed, with name, state and one line for each | `src/page/steps.ts`, and `.steps` in `src/page/styles.css` |
+| The release, below the first screen | Beside the finished parts: its name, its date, the first paragraph of its notes and a link to the product. Without a release, the sentence that says when the first one comes | `releaseSection` in `src/page/release.ts`, and `.release` in `src/page/styles.css` |
+| The end of the page | The time of the reading at the start and the link for builders at the end | `src/page/foot.ts`, and `.foot` in `src/page/styles.css` |
 | A list, such as finished parts | Rows with a thin line between them, the title at the start and the date at the end, newest first | `finishedParts` in `src/page/parts.ts`, and `.list` in `src/page/styles.css` |
 
 When a ticket needs a pattern that is not here, build it in the spirit of the rules above. `AGENTS.md` says where a new pattern is recorded.

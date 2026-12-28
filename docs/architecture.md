@@ -51,7 +51,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A test of the whole program | `tests/build.test.ts` | it runs `src/build.ts` in a folder of its own, with `tests/facts/network.ts` in the place of the network |
 | A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it. `open` takes the time of the reading and the time on the reader's clock, and sets that clock before the page loads |
 | Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
-| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, and `<how many>Parts`, such as `manyParts`, and `with<What>` for facts that are added to one of them, such as `withDecisions`. `READ_AT` is the time of the reading for a test that needs no other |
+| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, `<how many>Parts`, such as `manyParts`, and `with<What>` for facts that are added to one of them, such as `withDecisions`. `READ_AT` is the time of the reading for a test that needs no other |
 | A step of the pipeline that two workflows share | `.github/scripts/` | a bash file named after what it does, such as `publish.sh`. It takes its input from the environment and says so in its first lines |
 
 ## How a slice is built
@@ -62,7 +62,7 @@ A slice adds one fact to the page: the call in Reading, the field in `Facts`, th
 - **Validation** happens where data enters: the configuration in `src/config.ts`, GitHub's answers in Reading. Later code trusts the types.
 - **Logging** is one line for each run: the project, the time and the number of facts. The run's page on GitHub keeps it.
 - **Configuration** is `status.config.json`. The program takes no other setting except the token `GITHUB_TOKEN`.
-- **A link to GitHub** is built in Page from the `repository` of the configuration and a number that Status gives, as `src/page/decisions.ts` does. No address from GitHub's answers is written into the page.
+- **A link to GitHub** is built in Page from the `repository` of the configuration and a number that Status gives, as `src/page/decisions.ts` does. The link for builders in `src/page/foot.ts` needs only the `repository`. No address from GitHub's answers is written into the page.
 
 Reference slice: the step of the project (#12). Follow it from end to end:
 

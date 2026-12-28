@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { atImprove } from "../facts/states.ts";
+import { recorded } from "../facts/recorded.ts";
+import { atImprove, fewParts, manyParts, noParts } from "../facts/states.ts";
 import { expect, PRODUCTION, STAGING, test } from "./site.ts";
 
 for (const [place, address] of [
@@ -26,16 +27,26 @@ for (const [place, address] of [
   });
 }
 
-test("a tool finds no accessibility fault", async ({ open }) => {
-  const page = await open();
-  // The wall of the steps is a pseudo element. It stands beside the text, but axe would skip that
-  // text and call its contrast undecided. So nothing undecided may remain either.
-  const checks = { "color-contrast": { options: { ignorePseudo: true } } };
-  const options = { rules: { "target-size": { enabled: true } }, checks };
-  const { violations, incomplete } = await new AxeBuilder({ page }).options(options).analyze();
-  expect(violations).toEqual([]);
-  expect(incomplete).toEqual([]);
-});
+const states = [
+  ["the recorded project", recorded],
+  ["no parts", noParts],
+  ["every part works", atImprove],
+  ["23 parts", manyParts],
+  ["3 parts", fewParts],
+] as const;
+
+for (const [state, facts] of states) {
+  test(`a tool finds no accessibility fault with ${state}`, async ({ open }) => {
+    const page = await open({ facts: facts() });
+    // The wall of the steps is a pseudo element. It stands beside the text, but axe would skip that
+    // text and call its contrast undecided. So nothing undecided may remain either.
+    const checks = { "color-contrast": { options: { ignorePseudo: true } } };
+    const options = { rules: { "target-size": { enabled: true } }, checks };
+    const { violations, incomplete } = await new AxeBuilder({ page }).options(options).analyze();
+    expect(violations).toEqual([]);
+    expect(incomplete).toEqual([]);
+  });
+}
 
 test("with every step dated, no text leaves its place and nothing scrolls sideways", async ({
   open,
@@ -55,7 +66,7 @@ test("with every step dated, no text leaves its place and nothing scrolls sidewa
 test("a date stands on one line where the page has the usual width", async ({ open }) => {
   const page = await open({ facts: atImprove() });
   const height = await page.evaluate(
-    `document.querySelector("time").getBoundingClientRect().height`,
+    `document.querySelector(".steps time").getBoundingClientRect().height`,
   );
   expect(height).toBeLessThan(30);
 });

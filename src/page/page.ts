@@ -1,39 +1,57 @@
+import { createHash } from "node:crypto";
 import type { Config } from "../config.ts";
 import type { Status } from "../status/status.ts";
 import { html } from "./html.ts";
+import { finishedParts, partsCount, partsPlan, partsWithSentences } from "./parts.ts";
 import { currentStep, stepsSection } from "./steps.ts";
 
-const POLICY =
-  "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'";
+/** The policy lets in the page's own files, and the one `style` element whose text has this hash. */
+function policyFor(style: string): string {
+  const hash = createHash("sha256").update(style).digest("base64");
+  return `default-src 'none'; style-src 'self' 'sha256-${hash}'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'`;
+}
 
 /** The whole page. Its links to its own files are relative, because it is served from two paths. */
 export function pageOf({ name, summary }: Config, status: Status): string {
   const step = currentStep(status);
+  const { parts } = status;
+  const { plan, places } = partsPlan(parts, summary);
   return html`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<meta http-equiv="Content-Security-Policy" content="${policyFor(places.markup)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${name} (${step.title})</title>
 <meta name="description" content="${summary}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<style>${places}</style>
 </head>
 <body>
 <main>
 <div class="screen">
 <header>
+<div class="who">
 <h1>${name}</h1>
-<p>${summary}</p>
+${parts.length ? html`<p>${summary}</p>` : ""}
+</div>
+${partsCount(parts)}
 </header>
+<div class="facts">
 <section class="fact">
 <h2>${step.title}</h2>
 <p>${step.line}</p>
 </section>
 </div>
+${plan}
+</div>
 <div class="below">
+${partsWithSentences(parts)}
 ${stepsSection(status)}
+<div class="two">
+${finishedParts(parts)}
+</div>
 </div>
 </main>
 </body>

@@ -139,7 +139,7 @@ test("a question that holds HTML shows as plain text, in the button's name too",
   facts.issues.push(decision(40, question, "2027-10-01T08:00:00Z"));
   const page = await open({ facts });
   await expect(page.locator(".panel p")).toHaveText(question);
-  await expect(page.getByRole("link")).toHaveAccessibleName(answer(question));
+  await expect(page.locator(".panel").getByRole("link")).toHaveAccessibleName(answer(question));
   await expect(page.locator("img")).toHaveCount(0);
   await expect(page).toHaveTitle(/^Status page pilot/);
 });

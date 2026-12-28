@@ -372,7 +372,8 @@ h1 {
 
 /* A link in a line of its own is as high as a finger needs. */
 .release a,
-.panel .all a {
+.panel .all a,
+footer a {
   display: inline-block;
   padding-block: 0.1rem;
   color: inherit;
@@ -413,7 +414,8 @@ h1 {
 
 .panel a:focus-visible,
 .decisions a:focus-visible,
-.release a:focus-visible {
+.release a:focus-visible,
+footer a:focus-visible {
   outline: 3px solid var(--works);
   outline-offset: 3px;
 }
@@ -664,6 +666,17 @@ h1 {
   font-size: 1.25rem;
 }
 
+/* The end of the page: the time of the reading, and the link for builders. */
+.below footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 3.5rem;
+  color: var(--quiet);
+  font-size: 1.0625rem;
+}
+
 @media (max-width: 1099px) {
   :root {
     --name: 1.5rem;
@@ -816,6 +829,15 @@ h1 {
 
   .release .day {
     font-size: 1rem;
+  }
+
+  .below footer {
+    display: block;
+    margin-block-start: 2.5rem;
+  }
+
+  .below footer p + p {
+    margin-block-start: 0.6rem;
   }
 
   /* The floor plan on a phone, in units of 1/358 of the width. The sizes are those that

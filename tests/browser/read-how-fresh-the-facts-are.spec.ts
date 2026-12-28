@@ -8,14 +8,16 @@ test("a reader finds the time of the reading in UTC, on the first screen of a la
   open,
 }, { project }) => {
   const page = await open({ readAt: READ_AT });
-  const time = page.getByText("Facts read: 31 December 2026 at 23:59 UTC");
+  const time = page.locator(".screen").getByText("Facts read: 31 December 2026 at 23:59 UTC");
   await expect(time).toBeVisible();
   if (project.name === "laptop") await expect(time).toBeInViewport();
 });
 
 test("a reader who opens the page 23 hours after the reading sees no warning", async ({ open }) => {
   const page = await open({ readAt: READ_AT, openedAt: "2027-01-01T22:59:30Z" });
-  await expect(page.getByText("Facts read: 31 December 2026 at 23:59 UTC")).toBeVisible();
+  await expect(
+    page.locator(".screen").getByText("Facts read: 31 December 2026 at 23:59 UTC"),
+  ).toBeVisible();
   await expect(page.getByText("These facts are more than 24 hours old.")).toBeHidden();
 });
 
@@ -51,7 +53,9 @@ test.describe("without scripts", () => {
 
   test("the page still shows the time of the reading", async ({ open }) => {
     const page = await open({ readAt: READ_AT, openedAt: "2027-01-02T00:59:30Z" });
-    await expect(page.getByText("Facts read: 31 December 2026 at 23:59 UTC")).toBeVisible();
+    await expect(
+      page.locator(".screen").getByText("Facts read: 31 December 2026 at 23:59 UTC"),
+    ).toBeVisible();
     await expect(page.getByText("These facts are more than 24 hours old.")).toBeHidden();
   });
 });

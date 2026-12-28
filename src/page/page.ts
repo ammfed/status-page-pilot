@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Config } from "../config.ts";
 import type { Status } from "../status/status.ts";
 import { decisionsSection, waitingPanel } from "./decisions.ts";
+import { footOf } from "./foot.ts";
 import { html } from "./html.ts";
 import { movementFact } from "./movement.ts";
 import { finishedParts, partsCount, partsPlan, partsWithSentences } from "./parts.ts";
@@ -64,6 +65,7 @@ ${stepsSection(status)}
 ${finishedParts(parts)}
 ${releaseSection(config, status)}
 </div>
+${footOf(config, status)}
 </div>
 </main>
 </body>

@@ -17,7 +17,7 @@ export function movementOf(facts: Facts, readAt: string): Movement | null {
   const days = wholeDays(finishedOn, readAt.slice(0, 10));
   return {
     word: days > 14 ? "stuck" : days > 7 ? "slow" : "moving",
-    last: { finishedOn, isPart: isPart(last, facts), title: last.title },
+    last: { finishedOn, isPart: isPart(last, facts) },
   };
 }
 

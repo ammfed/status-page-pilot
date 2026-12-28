@@ -4,7 +4,7 @@ import { dayInWords } from "./words.ts";
 
 const WORDS = { moving: "Moving", slow: "Slow", stuck: "Stuck" };
 
-/** The word with the day of the last finished piece of work. Its title has no place on the first screen. */
+/** The word with the day of the last finished piece of work. The list of finished parts holds the titles. */
 export function movementFact({ movement }: Status): Html {
   if (!movement) {
     return html`<section class="fact movement">

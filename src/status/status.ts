@@ -45,8 +45,6 @@ export type Movement = {
     finishedOn: string;
     /** A part says "Last part" on the page, any other piece of work "Last piece of work". */
     isPart: boolean;
-    /** Null when an outsider wrote it. */
-    title: string | null;
   };
 };
 

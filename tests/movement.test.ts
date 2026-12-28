@@ -15,7 +15,6 @@ test("the recorded project is moving, with its last finished piece of work", () 
     last: {
       finishedOn: "2026-12-27",
       isPart: false,
-      title: "What does the page say about movement?",
     },
   });
 });
@@ -37,13 +36,12 @@ for (const [days, finishedAt, readAt, word] of edges) {
   });
 }
 
-test("a finished ticket of the spec is a part, with its title", () => {
+test("a finished ticket of the spec is a part", () => {
   const facts = recorded();
   close(issue(facts, 12), "2027-09-01T08:00:00Z");
   assert.deepEqual(movementOf(facts)?.last, {
     finishedOn: "2027-09-01",
     isPart: true,
-    title: "See how far the project is",
   });
 });
 
@@ -52,7 +50,7 @@ test("the last finished piece of work is the one that was closed last", () => {
   close(issue(facts, 14), "2027-09-02T08:00:00Z");
   close(issue(facts, 12), "2027-09-05T08:00:00Z");
   close(issue(facts, 13), "2027-09-03T08:00:00Z");
-  assert.equal(movementOf(facts)?.last.title, "See how far the project is");
+  assert.equal(movementOf(facts)?.last.finishedOn, "2027-09-05");
 });
 
 const LATER = "2027-09-01T08:00:00Z";
@@ -84,14 +82,10 @@ test("a project with nothing finished has no movement", () => {
   assert.equal(movementOf(facts), null);
 });
 
-test("a finished ticket by an outsider counts, and its title stays behind", () => {
+test("a finished ticket by an outsider counts", () => {
   const facts = recorded();
   Object.assign(close(issue(facts, 12), LATER), { byBuilder: false, title: null });
-  assert.deepEqual(movementOf(facts)?.last, {
-    finishedOn: "2027-09-01",
-    isPart: true,
-    title: null,
-  });
+  assert.deepEqual(movementOf(facts)?.last, { finishedOn: "2027-09-01", isPart: true });
 });
 
 test("a part of an earlier spec still counts when a second round of work starts", () => {
@@ -102,6 +96,6 @@ test("a part of an earlier spec still counts when a second round of work starts"
   );
   assert.deepEqual(movementOf(facts, "2027-10-02T08:00:00Z"), {
     word: "slow",
-    last: { finishedOn: "2027-09-18", isPart: true, title: "Set the page up for another project" },
+    last: { finishedOn: "2027-09-18", isPart: true },
   });
 });

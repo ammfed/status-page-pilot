@@ -27,6 +27,16 @@ on:
 permissions:
   contents: read
 
+# At most one run works and one waits. A newer run takes the place of the one that waits, and reads
+# its facts too. It is not a group of the workflow deploy, where a release can wait for its approval.
+# An outsider's issue starts no job, so its run gets a group of its own and replaces no run that waits.
+concurrency:
+  group: >-
+    ${{ github.event_name == 'issues' &&
+    !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association) &&
+    format('refresh-nothing-{0}', github.run_id) || 'refresh' }}
+  cancel-in-progress: false
+
 jobs:
   code:
     name: find the code of each target
@@ -116,11 +126,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-    # One group for each target. It is not a group of the workflow deploy, where a release can
-    # wait for its approval.
-    concurrency:
-      group: refresh-${{ matrix.target }}
-      cancel-in-progress: false
     env:
       TARGET: ${{ matrix.target }}
       COMMIT: ${{ matrix.commit }}

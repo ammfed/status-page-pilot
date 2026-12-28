@@ -25,7 +25,7 @@ export function releaseSection({ product }: Config, { release }: Status): Html {
 <h2>Release</h2>
 <h3>${name}</h3>
 <p class="day">Released on <time datetime="${publishedOn}">${dayInWords(publishedOn)}</time></p>
-${notes ? html`<p>${notes}</p>` : ""}
+${notes ? html`<p class="notes">${notes}</p>` : ""}
 ${product ? html`<p><a href="${product}">Open the product</a></p>` : ""}
 </section>`;
 }

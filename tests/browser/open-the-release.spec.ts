@@ -46,6 +46,12 @@ test("a reader finds the name, the date and the first paragraph of the notes of 
   await expect(page.getByText("The date of a step.")).toHaveCount(0);
 });
 
+test("a list in the notes shows each item on its own line, without marks", async ({ open }) => {
+  const page = await open({ facts: released("### Added\n\n- A plan\n- A panel") });
+  const notes = page.locator(".release p").nth(1);
+  expect(await notes.innerText()).toBe("A plan\nA panel");
+});
+
 test("the release stands below the eight steps", async ({ open }) => {
   const page = await open({ facts: released() });
   const headings = await page.locator(".below h2").allTextContents();

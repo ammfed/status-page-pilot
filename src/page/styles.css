@@ -411,6 +411,11 @@ header p {
   font-size: 1.25rem;
 }
 
+/* The notes keep their lines, because each line can be an item of a list. */
+.release .notes {
+  white-space: pre-line;
+}
+
 .release .day {
   margin-block-start: 0.2rem;
   color: var(--quiet);

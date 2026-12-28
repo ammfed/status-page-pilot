@@ -64,11 +64,22 @@ const paragraphs: [when: string, notes: string, first: string][] = [
   ["empty lines stand before it", "\r\n\nFirst.\n\nSecond.", "First."],
   ["it has two lines", "First line\nand its end.\n\nSecond.", "First line\nand its end."],
   ["it holds Markdown marks", "**New:** the `plan`.\n\nMore.", "**New:** the `plan`."],
-  ["the notes start with a heading", "## Added\n\n- A plan", "## Added"],
+  ["a heading stands before it", "### Added\n\nA plan.\n\nMore.", "A plan."],
+  ["a heading stands directly before it", "## Added\r\nA plan.\r\n\r\nMore.", "A plan."],
+  ["two headings stand before it", "# Version 1.0\n\n###### Added\n\nA plan.", "A plan."],
+  ["a heading stands directly after it", "A plan.\n## Fixed\nA date.", "A plan."],
+  ["the notes are only a heading", "## Added", ""],
+  ["it starts with a number sign that makes no heading", "#40 is done.", "#40 is done."],
+  ["it is a list", "### Added\n\n- A plan\n* A panel\n+ A date", "A plan\nA panel\nA date"],
+  ["it is a list with GitHub's line ends", "- A plan\r\n- A panel", "A plan\r\nA panel"],
+  ["it is a numbered list", "1. A plan\n2) A panel", "A plan\nA panel"],
+  ["a list stands inside a list", "- A plan\n  - Its rooms", "A plan\nIts rooms"],
+  ["a mark stands inside a line", "2 * 3 - 1 and 1. of it", "2 * 3 - 1 and 1. of it"],
+  ["it starts with a number", "-5 degrees and 1.5 metres", "-5 degrees and 1.5 metres"],
 ];
 
 for (const [when, notes, first] of paragraphs) {
-  test(`the first paragraph of the notes is taken as written when ${when}`, () => {
+  test(`the first paragraph of the notes is right when ${when}`, () => {
     const facts: Facts = {
       ...recorded(),
       releases: [{ ...release("2027-09-20T08:00:00Z"), notes }],

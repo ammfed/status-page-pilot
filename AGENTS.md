@@ -36,6 +36,7 @@ When the shared record and a ticket disagree, name the difference in the pull re
 - The main branch takes changes only through a pull request with passing checks, merged by squash. Once the pipeline exists, each merge deploys to staging, so the main branch must always work.
 - A new issue goes on the board with a phase, as `docs/agents/board.md` shows, because the board is where stakeholders look for it. The spec issue carries the label `spec`, which is how the skills find it.
 - A stakeholder with no GitHub account decides through a builder. The builder posts the stakeholder's words on the issue, with the name and the date, so that the decision has a record.
+- Set the label `ready-for-human` on an issue when work waits for a stakeholder's answer, and write its title as the question. The status page shows each open issue with this label to the stakeholders as a decision: the title is the question, and the button "Answer" opens the issue. Remove the label when the answer stands on the issue, or close the issue, so that the page stops asking. An open issue with the label `acceptance` shows in the same way and needs no second label. The page shows only an issue that a builder wrote, so put an outsider's question into an issue of your own.
 
 ## Checks
 
@@ -48,8 +49,10 @@ When the shared record and a ticket disagree, name the difference in the pull re
   | `npm run types`                               | Type check                                                        |
   | `npm test`, `node --test tests/step.test.ts`  | Rules and readings, and one file of them                          |
   | `npm run test:browser`                        | The finished page in Chrome, at phone and laptop width            |
+  | `CI=1 npm run test:browser`                   | The same in the browser of the pipeline, which draws text wider   |
   | `GITHUB_TOKEN=$(gh auth token) npm run build` | The page with the real facts, in `dist/`                          |
 
+- When you change the layout of the page, run the browser tests in both browsers. `npx playwright install --only-shell chromium` installs the browser of the pipeline once. It draws the same text up to 2 percent wider than Chrome, so a title that fills its line in Chrome can take a line more there.
 - Do what the ticket asks, so that the pull request stays small enough to review. List other work you noticed at the end of the pull request, for a new ticket.
 - A risky change (stored data, sign-in, payments, deletion) gets as much checking as it needs, because a mistake there is hard to undo. Say in the pull request what you checked, so that the reviewer can judge it.
 - A review runs in a clean session that reads the change, the ticket and the shared record. The session that wrote the code judges it too kindly.

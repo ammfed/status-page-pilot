@@ -17,7 +17,8 @@ const STEPS = [
 export function currentStep(status: Status): { title: string; line: string } {
   const now = status.steps.findIndex((step) => step.state === "now");
   const { name, line } = STEPS[now] ?? { name: "", line: "" };
-  return { title: `Step ${now + 1} of ${STEPS.length}: ${name}`, line };
+  // "Step 3 of 8:" stays on one line, and the name may go to the next.
+  return { title: `Step\u00a0${now + 1}\u00a0of\u00a0${STEPS.length}: ${name}`, line };
 }
 
 export function stepsSection(status: Status): Html {

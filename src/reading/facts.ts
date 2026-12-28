@@ -31,7 +31,7 @@ export type Issue = {
   forTheReader: string | null;
   labels: string[];
   open: boolean;
-  /** Closed because nobody will do it. It is not a finished piece of work. */
+  /** Closed because nobody will do it, or because another issue asks for the same. It is not a finished piece of work. */
   dropped: boolean;
   openedAt: string;
   closedAt: string | null;

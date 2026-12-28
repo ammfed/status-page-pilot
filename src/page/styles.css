@@ -689,6 +689,15 @@ footer a:focus-visible {
 
   .screen,
   .below {
+/* Too narrow for the note beside the name and the count, so it stands above them. */
+@media (max-width: 1279px) {
+  .old {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-block-end: 1rem;
+  }
+}
+
     width: min(34rem, 100% - 2rem);
   }
 
@@ -739,7 +748,6 @@ footer a:focus-visible {
   }
 
   .old {
-    margin-block: 0 1rem;
     padding: 0.55rem 0.85rem 0.65rem;
   }
 

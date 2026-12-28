@@ -88,7 +88,7 @@ for (const [state, site] of widest) {
     await expect(page.getByRole("heading", { name: "Stuck" })).toBeVisible();
     await expect(page.getByText("These facts are more than 24 hours old.")).toBeVisible();
     // 1100 is the narrowest page with the eight steps side by side.
-    for (const width of [320, 390, 1099, 1100, 1136, 1280]) {
+    for (const width of [320, 390, 768, 1099, 1100, 1136, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       const tooWide =
         await page.evaluate(`[document.documentElement, ...document.querySelectorAll("li")]
@@ -98,6 +98,29 @@ for (const [state, site] of widest) {
     }
   });
 }
+
+test("the name, the count and the number of the step stand on one line each, also beside a warning", async ({
+  open,
+}) => {
+  const page = await open({ facts: fewParts(), ...TROUBLE });
+  for (const width of [390, 768, 1100, 1279, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await page.evaluate(`["h1", ".count", ".next"].map((name) => {
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector(name));
+      return new Set([...words.getClientRects()].map((line) => line.top)).size;
+    })`);
+    expect(lines, `at ${width} pixels`).toEqual([1, 1, 1]);
+    const number = await page.evaluate(`(() => {
+      const words = document.createRange();
+      const heading = document.querySelector(".fact:not(.movement) h2").firstChild;
+      words.setStart(heading, 0);
+      words.setEnd(heading, "Step 5 of 8:".length);
+      return words.getClientRects().length;
+    })()`);
+    expect(number, `at ${width} pixels`).toBe(1);
+  }
+});
 
 test("a date stands on one line where the page has the usual width", async ({ open }) => {
   const page = await open({ facts: atImprove() });

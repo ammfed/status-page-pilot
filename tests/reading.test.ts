@@ -215,6 +215,7 @@ for (const [role, builder] of [
 for (const [reason, dropped] of [
   ["completed", false],
   ["not_planned", true],
+  ["duplicate", true],
 ] as const) {
   test(`an issue closed as ${reason} is ${dropped ? "" : "not "}dropped`, async () => {
     const facts = await read(issues({ ...issue, state_reason: reason }));

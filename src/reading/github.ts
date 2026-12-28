@@ -7,6 +7,7 @@ const BRIEF = "docs/brief.md";
 const VERIFICATION_FOLDER = /(^|\/)skills\/verify-[^/]+$/;
 
 const BUILDERS = ["OWNER", "MEMBER", "COLLABORATOR"];
+const DROPPED = ["not_planned", "duplicate"];
 
 /** The current facts of one public project. Any refused or incomplete answer is a `Problem`. */
 export async function readFacts(
@@ -153,7 +154,7 @@ function toIssue(issue: Fields, project: string, page: string): Issue {
       typeof label === "string" ? label : text(fields(label, "label").name, "label.name"),
     ),
     open,
-    dropped: issue.state_reason === "not_planned",
+    dropped: DROPPED.includes(String(issue.state_reason)),
     openedAt: text(issue.created_at, "issue.created_at"),
     closedAt: open ? null : text(issue.closed_at, "issue.closed_at"),
     assigned: list(issue.assignees, "issue.assignees").length > 0,

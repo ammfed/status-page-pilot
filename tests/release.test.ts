@@ -74,6 +74,11 @@ const paragraphs: [when: string, notes: string, first: string][] = [
   ["it is a list with GitHub's line ends", "- A plan\r\n- A panel", "A plan\r\nA panel"],
   ["it is a numbered list", "1. A plan\n2) A panel", "A plan\nA panel"],
   ["a list stands inside a list", "- A plan\n  - Its rooms", "A plan\nIts rooms"],
+  ["a comment stands before it", "<!-- Made by a tool -->\r\n\r\nA plan.\r\n\r\nMore.", "A plan."],
+  ["a comment of two paragraphs stands before it", "<!-- One\n\n# Two -->\nA plan.", "A plan."],
+  ["a comment stands under a heading", "## Added\n<!-- a --> <!-- b -->\n- A plan", "A plan"],
+  ["the notes are only a comment", "<!-- Made by a tool -->", ""],
+  ["a comment stands inside a line", "Write <!-- here --> now.", "Write <!-- here --> now."],
   ["a mark stands inside a line", "2 * 3 - 1 and 1. of it", "2 * 3 - 1 and 1. of it"],
   ["it starts with a number", "-5 degrees and 1.5 metres", "-5 degrees and 1.5 metres"],
 ];

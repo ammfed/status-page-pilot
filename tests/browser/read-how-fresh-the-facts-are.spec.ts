@@ -30,6 +30,8 @@ test("a reader who opens the page 25 hours after the reading is warned before an
   await expect(warning).toBeInViewport();
   await expect(warning).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(warning).toHaveCSS("background-color", "rgb(14, 27, 55)");
+  // The warning gives the time, so the first screen does not say it again.
+  await expect(page.locator(".read-at")).toBeHidden();
   const [note, name] = await Promise.all(
     [warning, page.getByRole("heading", { level: 1 })].map((each) => each.boundingBox()),
   );

@@ -183,7 +183,9 @@ h1 {
 }
 
 .movement time,
-.old time {
+.read-at time,
+.old time,
+.foot time {
   display: inline-block;
 }
 
@@ -193,6 +195,11 @@ h1 {
   margin-block-start: 1rem;
   color: var(--quiet);
   font-size: 1.0625rem;
+}
+
+/* The note for old facts gives the same time, so the first screen says it once. */
+.screen:has(.old:not([hidden])) .read-at {
+  display: none;
 }
 
 /* The note for old facts: at the top end of the header, and above everything on a phone. */

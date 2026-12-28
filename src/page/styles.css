@@ -980,3 +980,33 @@ h1 {
     columns: 1;
   }
 }
+
+/* A reader who sets their own colors loses every background of the page, and the browser draws
+   text in their colors. The drawing and the wall of the steps keep the colors that they name, so
+   here they name the reader's colors: lines in the color of the text, and the mark of what is
+   being made in the color of a selection. No floor is filled, because the words in a room stand
+   on the reader's ground. What only a background marked gets a line. A line of this kind takes
+   no space, so nothing moves. */
+@media (forced-colors: active) {
+  .plan svg,
+  .steps li::before {
+    --ground: Canvas;
+    --ink: CanvasText;
+    --works: Canvas;
+    --now: Highlight;
+    --now-floor: Canvas;
+    --dash: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .panel:not(.quiet),
+  .old,
+  .go {
+    outline: 1.5px solid CanvasText;
+    outline-offset: -1.5px;
+  }
+
+  .stuck span {
+    outline: 3px solid CanvasText;
+  }
+}

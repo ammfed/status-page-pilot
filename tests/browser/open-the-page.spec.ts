@@ -1,28 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { recorded } from "../facts/recorded.ts";
-import {
-  atImprove,
-  decision,
-  fewParts,
-  manyParts,
-  noParts,
-  withDecisions,
-} from "../facts/states.ts";
-import { expect, PRODUCTION, type Site, STAGING, test } from "./site.ts";
-
-// The widest first screen: the word Stuck, and the note for old facts.
-const TROUBLE = { readAt: "2027-10-10T08:00:00Z", openedAt: "2027-10-12T08:00:00Z" };
-
-const states: [state: string, site: () => Site][] = [
-  ["nothing waits and there is no release", () => ({})],
-  ["one decision waits", () => ({ facts: withDecisions(recorded(), 1) })],
-  ["five decisions wait and there is a release", () => ({ facts: withDecisions(atImprove(), 5) })],
-  ["every part works, nothing waits and there is a release", () => ({ facts: atImprove() })],
-  ["the project is stuck and the facts are old", () => TROUBLE],
-  ["no parts are planned", () => ({ facts: noParts() })],
-  ["there are 23 parts", () => ({ facts: manyParts() })],
-  ["there are 3 parts", () => ({ facts: fewParts() })],
-];
+import { atImprove, decision, fewParts } from "../facts/states.ts";
+import { expect, PRODUCTION, type Site, STAGING, STATES, TROUBLE, test } from "./site.ts";
 
 // A title of 70 letters, and a word that no line can hold.
 const LONG = `Which of the decisions that the team wrote down belong on the first screen? ${"long".repeat(20)}`;
@@ -69,7 +47,7 @@ for (const [place, address] of [
   });
 }
 
-for (const [state, site] of states) {
+for (const [state, site] of STATES) {
   test(`a tool finds no accessibility fault when ${state}`, async ({ open }) => {
     const page = await open(site());
     // The wall of the steps is a pseudo element. It stands beside the text, but axe would skip that

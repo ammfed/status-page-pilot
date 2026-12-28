@@ -1,0 +1,42 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test as base, type Page } from "@playwright/test";
+import { writeSite } from "../../src/build.ts";
+import type { Config } from "../../src/config.ts";
+import type { Facts } from "../../src/reading/facts.ts";
+import { recorded } from "../facts/recorded.ts";
+
+export const PRODUCTION = "https://site.example/status-page-pilot/";
+export const STAGING = `${PRODUCTION}staging/`;
+
+const config: Config = {
+  repository: "ammfed/status-page-pilot",
+  name: "Status page pilot",
+  summary: "A page that shows where a software project stands.",
+  product: "https://ammfed.github.io/status-page-pilot/",
+};
+
+type Site = { facts?: Facts; config?: Partial<Config>; address?: string };
+
+/** `open` builds the page from facts with the real program and opens it as the host serves it. */
+export const test = base.extend<{ open: (site?: Site) => Promise<Page> }>({
+  open: async ({ page }, use) => {
+    const folder = await mkdtemp(join(tmpdir(), "site-"));
+    await use(async ({ facts = recorded(), config: changes, address = PRODUCTION } = {}) => {
+      await writeSite(folder, { ...config, ...changes }, facts);
+      await page.route("**/*", (route) => {
+        const url = route.request().url();
+        if (!url.startsWith(address)) return route.abort();
+        return route.fulfill({ path: join(folder, url.slice(address.length) || "index.html") });
+      });
+      await page.goto(address);
+      // The typeface can arrive after the first paint, and text in a stand-in typeface is wider.
+      await page.evaluate(`document.fonts.load('1rem "Sofia Sans"', document.body.innerText)`);
+      return page;
+    });
+    await rm(folder, { recursive: true });
+  },
+});
+
+export { expect } from "@playwright/test";

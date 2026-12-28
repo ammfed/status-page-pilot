@@ -8,7 +8,7 @@ const WORDS = { moving: "Moving", slow: "Slow", stuck: "Stuck" };
 export function movementFact({ movement }: Status): Html {
   if (!movement) {
     return html`<section class="fact movement">
-<h2>Nothing finished yet</h2>
+<h2>No piece of work finished yet</h2>
 </section>`;
   }
   const { word, last } = movement;

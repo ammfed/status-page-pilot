@@ -6,7 +6,7 @@ The reader sees one word for the time since the last finished piece of work: Mov
 
 - `movement.word`: the word fits the days between the last finished piece of work and the reading.
 - `movement.day`: the line under the word names the day of the last finished piece of work.
-- `movement.none`: "Nothing finished yet" while no piece of work is finished.
+- `movement.none`: "No piece of work finished yet" while no piece of work is finished.
 
 ## How to get to it (user POV)
 
@@ -21,4 +21,4 @@ Preconditions: the baseline of `README.md`.
 ## Gotchas
 
 - A piece of work is a closed ticket of the map or of a spec. A ticket closed as not planned or as a duplicate is none.
-- The real project shows only one of the words at a time. `tests/browser/read-the-movement.spec.ts` covers Slow, Stuck and "Nothing finished yet".
+- The real project shows only one of the words at a time. `tests/browser/read-the-movement.spec.ts` covers Slow, Stuck and "No piece of work finished yet".

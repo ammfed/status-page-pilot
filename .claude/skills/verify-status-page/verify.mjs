@@ -300,7 +300,7 @@ await feature("movement", "See whether the project is moving", async () => {
     .map((issue) => issue.closed_at.slice(0, 10))
     .sort()
     .at(-1);
-  if (!last) return same(word, "Nothing finished yet", "The word") ?? [word];
+  if (!last) return same(word, "No piece of work finished yet", "The word") ?? [word];
   const days = (Date.parse(doc.readAt.slice(0, 10)) - Date.parse(last)) / 86_400_000;
   same(word, days > 14 ? "Stuck" : days > 7 ? "Slow" : "Moving", "The word");
   if (!text.replace(/\s+/g, " ").includes(`finished on ${day(last)}`))

@@ -36,13 +36,17 @@ test("the word Stuck stands large, in white on ink", async ({ open }) => {
   await expect(page.getByText("Last piece of work finished on 27 December 2026")).toBeVisible();
 });
 
-test("a project with nothing finished says so, with no word for its movement", async ({ open }) => {
+// Bug #27: steps finish without a piece of work, so the fact names what is not finished.
+test("a project with no finished piece of work says so, beside its finished steps", async ({
+  open,
+}) => {
   const facts = recorded();
   for (const each of facts.issues) reopen(each);
   const page = await open({ facts });
-  const heading = page.getByRole("heading", { name: "Nothing finished yet" });
+  const heading = page.getByRole("heading", { name: "No piece of work finished yet" });
   await expect(heading).toBeInViewport();
   await expect(page.locator("section").filter({ has: heading })).toHaveText(
-    /^\s*Nothing finished yet\s*$/,
+    /^\s*No piece of work finished yet\s*$/,
   );
+  await expect(page.locator(".steps li").first()).toContainText("Finished on 27 December 2026");
 });

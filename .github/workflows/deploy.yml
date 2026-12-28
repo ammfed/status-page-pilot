@@ -69,7 +69,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # This job may write, so it runs no package and no code of the project.
+  # This job may write. So it runs no package and no code of the product, only the two publish
+  # scripts, which come from the same commit as this workflow.
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -82,6 +83,13 @@ jobs:
       TARGET: ${{ inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
       COMMIT: ${{ needs.build.outputs.commit }}
     steps:
+      - name: Take the publish scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          path: pipeline
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
@@ -91,47 +99,7 @@ jobs:
           name: site
           path: site
       - name: Publish to the branch gh-pages
-        run: |
-          # Each branch adds only the paths of its own target, so neither can change the other one.
-          if [ "$TARGET" = "production" ]; then
-            find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name staging -exec rm -rf {} +
-            cp -R site/. pages/
-            touch pages/.nojekyll
-            git -C pages add --all -- . ':(exclude)staging'
-          else
-            rm -rf pages/staging
-            mkdir pages/staging
-            cp -R site/. pages/staging/
-            git -C pages add --all -- staging
-          fi
-          git -C pages config user.name "github-actions[bot]"
-          git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C pages commit --allow-empty -m "deploy $COMMIT to $TARGET"
-          # The other target may have published since the checkout. The paths never overlap, so a rebase is safe.
-          for _ in 1 2 3 4 5; do
-            if git -C pages push origin gh-pages; then exit 0; fi
-            git -C pages pull --rebase origin gh-pages
-          done
-          exit 1
+        run: bash pipeline/.github/scripts/publish.sh
       - name: Wait until the address serves every published file
         timeout-minutes: 10
-        working-directory: site
-        run: |
-          address="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
-          if [ "$TARGET" = "staging" ]; then address="${address}staging/"; fi
-          first_difference() {
-            find . -type f -printf '%P\n' | while read -r file; do
-              # The question mark part passes by the copy that GitHub Pages keeps for ten minutes.
-              curl --fail --silent --max-time 10 "$address$file?$GITHUB_RUN_ID-$SECONDS" | cmp --silent - "$file" && continue
-              echo "$file"
-              break
-            done
-          }
-          while different=$(first_difference); [ -n "$different" ]; do
-            if [ "$SECONDS" -gt 480 ]; then
-              echo "::error::After 8 minutes $address$different is not the published file"
-              exit 1
-            fi
-            sleep 10
-          done
-          echo "Deployed to $address" >> "$GITHUB_STEP_SUMMARY"
+        run: bash pipeline/.github/scripts/wait-until-served.sh

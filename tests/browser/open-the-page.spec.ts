@@ -3,11 +3,15 @@ import { recorded } from "../facts/recorded.ts";
 import { atImprove, decision, withDecisions } from "../facts/states.ts";
 import { expect, PRODUCTION, type Site, STAGING, test } from "./site.ts";
 
+// The widest first screen: the word Stuck, and the note for old facts.
+const TROUBLE = { readAt: "2027-10-10T08:00:00Z", openedAt: "2027-10-12T08:00:00Z" };
+
 const states: [state: string, site: () => Site][] = [
   ["nothing waits and there is no release", () => ({})],
   ["one decision waits", () => ({ facts: withDecisions(recorded(), 1) })],
   ["five decisions wait and there is a release", () => ({ facts: withDecisions(atImprove(), 5) })],
   ["nothing waits and there is a release", () => ({ facts: atImprove() })],
+  ["the project is stuck and the facts are old", () => TROUBLE],
 ];
 
 // A title of 70 letters, and a word that no line can hold.
@@ -22,6 +26,7 @@ function withLongTexts(questions: number): Site {
   return { facts };
 }
 
+// Each one opens in trouble too.
 const widest: [state: string, site: () => Site][] = [
   ["every step dated", () => ({ facts: atImprove() })],
   ["a long name of the release", () => withLongTexts(0)],
@@ -50,6 +55,7 @@ for (const [place, address] of [
     expect(problems).toEqual([]);
     expect(loaded.filter((url) => !url.startsWith(address))).toEqual([]);
     expect(loaded).toContain(`${address}styles.css`);
+    expect(loaded).toContain(`${address}age.js`);
   });
 }
 
@@ -68,7 +74,9 @@ for (const [state, site] of states) {
 
 for (const [state, site] of widest) {
   test(`with ${state}, no text leaves its place and nothing scrolls sideways`, async ({ open }) => {
-    const page = await open(site());
+    const page = await open({ ...site(), ...TROUBLE });
+    await expect(page.getByRole("heading", { name: "Stuck" })).toBeVisible();
+    await expect(page.getByText("These facts are more than 24 hours old.")).toBeVisible();
     // 1100 is the narrowest page with the eight steps side by side.
     for (const width of [320, 390, 1099, 1100, 1136, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -84,7 +92,7 @@ for (const [state, site] of widest) {
 test("a date stands on one line where the page has the usual width", async ({ open }) => {
   const page = await open({ facts: atImprove() });
   const height = await page.evaluate(
-    `document.querySelector("time").getBoundingClientRect().height`,
+    `document.querySelector(".steps time").getBoundingClientRect().height`,
   );
   expect(height).toBeLessThan(30);
 });

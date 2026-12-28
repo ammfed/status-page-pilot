@@ -4,7 +4,7 @@ import type { Facts, Issue } from "../src/reading/facts.ts";
 import type { Decision } from "../src/status/decisions.ts";
 import { statusOf } from "../src/status/status.ts";
 import { recorded } from "./facts/recorded.ts";
-import { acceptance, close, decision, issue } from "./facts/states.ts";
+import { acceptance, close, decision, issue, READ_AT } from "./facts/states.ts";
 
 const QUESTION = "Where is the page hosted?";
 const DAY = "2027-10-01T08:00:00Z";
@@ -74,6 +74,6 @@ for (const [when, change, decisions] of cases) {
   test(`${decisions.length} decisions wait when ${when}`, () => {
     const facts = recorded();
     change(facts);
-    assert.deepEqual(statusOf(facts).decisions, decisions);
+    assert.deepEqual(statusOf(facts, READ_AT).decisions, decisions);
   });
 }

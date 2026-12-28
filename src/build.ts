@@ -7,11 +7,16 @@ import type { Facts } from "./reading/facts.ts";
 import { readFacts } from "./reading/github.ts";
 import { statusOf } from "./status/status.ts";
 
-const PAGE_FILES = ["styles.css", "icon.svg", "fonts"];
+const PAGE_FILES = ["styles.css", "icon.svg", "fonts", "age.js"];
 
 /** Writes the finished page with the files that it needs into an empty folder. */
-export async function writeSite(folder: string, config: Config, facts: Facts): Promise<void> {
-  const page = pageOf(config, statusOf(facts));
+export async function writeSite(
+  folder: string,
+  config: Config,
+  facts: Facts,
+  readAt: string,
+): Promise<void> {
+  const page = pageOf(config, statusOf(facts, readAt));
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   for (const file of PAGE_FILES) {
@@ -22,11 +27,13 @@ export async function writeSite(folder: string, config: Config, facts: Facts): P
 
 async function main() {
   const config = readConfig(await readFile("status.config.json", "utf8"));
+  // Before the reading and not after it, so that the page never calls its facts newer than they are.
+  const readAt = new Date().toISOString();
   const facts = await readFacts(config.repository, process.env.GITHUB_TOKEN);
-  await writeSite("dist", config, facts);
+  await writeSite("dist", config, facts, readAt);
   const { issues, releases } = facts;
   console.log(
-    `${config.repository} read at ${new Date().toISOString()}: ${issues.length} issues, ${releases.length} releases`,
+    `${config.repository} read at ${readAt}: ${issues.length} issues, ${releases.length} releases`,
   );
 }
 

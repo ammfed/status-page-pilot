@@ -4,7 +4,7 @@ import type { Facts, Release as ReleaseFact } from "../src/reading/facts.ts";
 import type { Release } from "../src/status/release.ts";
 import { statusOf } from "../src/status/status.ts";
 import { recorded } from "./facts/recorded.ts";
-import { release } from "./facts/states.ts";
+import { READ_AT, release } from "./facts/states.ts";
 
 const named = (name: string, publishedAt: string, preRelease = false): ReleaseFact => ({
   ...release(publishedAt),
@@ -51,7 +51,7 @@ const cases: [when: string, releases: ReleaseFact[], shown: Release | null][] = 
 for (const [when, releases, shown] of cases) {
   test(`the release is ${shown?.name ?? "none"} when ${when}`, () => {
     const facts: Facts = { ...recorded(), releases };
-    assert.deepEqual(statusOf(facts).release, shown);
+    assert.deepEqual(statusOf(facts, READ_AT).release, shown);
   });
 }
 
@@ -73,6 +73,6 @@ for (const [when, notes, first] of paragraphs) {
       ...recorded(),
       releases: [{ ...release("2027-09-20T08:00:00Z"), notes }],
     };
-    assert.equal(statusOf(facts).release?.notes, first);
+    assert.equal(statusOf(facts, READ_AT).release?.notes, first);
   });
 }

@@ -25,15 +25,15 @@ flowchart LR
 ## Parts and their boundaries
 
 - **Reading** (`src/reading/`) owns every call to GitHub and every file path and text form that the workflow uses, such as the `Accepted by` line of the brief. It returns `Facts`, a plain structure with no GitHub words that the other parts would need to know, and with no user name. It fails when any answer is missing, because half of the facts would show a wrong status.
-- **Status** (`src/status/`) owns every rule of the spec. It is a pure function from `Facts` and the time of the reading to `Status`, which is what the page says. It calls nothing and reads no clock. No rule needs the time yet, so the first one that does adds it as the second argument of `statusOf`.
-- **Page** (`src/page/`) owns the words and the look. It turns `Status` into HTML and CSS, and knows no rule about the project. The page is written only with the `html` tag of `src/page/html.ts`, which passes every text through `escape`, so a section cannot forget it.
-- **Program** (`src/build.ts`) joins the parts, writes `dist/`, and is the only file under `src/` that reads the clock, the environment and the disk.
+- **Status** (`src/status/`) owns every rule of the spec. It is a pure function from `Facts` and the time of the reading to `Status`, which is what the page says. It calls nothing and reads no clock: `statusOf(facts, readAt)` takes the time of the reading as an ISO time in UTC.
+- **Page** (`src/page/`) owns the words and the look. It turns `Status` into HTML and CSS, and knows no rule about the project. The page is written only with the `html` tag of `src/page/html.ts`, which passes every text through `escape`, so a section cannot forget it. The page has one script, `src/page/age.js`. It holds the one rule that the run cannot know: the note for old facts shows when the reader's clock is more than 24 hours past the reading, also on a page that nobody builds again. Without scripts the page shows the time of the reading and no note.
+- **Program** (`src/build.ts`) joins the parts, writes `dist/`, and is the only file under `src/` that reads the clock of the run, the environment and the disk. It takes the time before the reading starts, so the page never calls its facts newer than they are.
 
 Calls go one way: Program calls Reading, Status and Page. These three do not import each other's functions, only the types `Facts` and `Status`. All of them may use `src/problem.ts` and the type `Config`.
 
 ## Data
 
-`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps now, and each later ticket adds its own field: the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
+`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps, the movement, the decisions, the release and the time of the reading now, and a later ticket adds the parts. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
 
 ## Where code goes
 
@@ -41,15 +41,17 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | --- | --- | --- |
 | A call to GitHub, and the reading of a text such as the brief | `src/reading/` | `github.ts` holds the calls, `facts.ts` the type |
 | A rule | `src/status/` | one file for each fact on the page: `step.ts`, `movement.ts`. `status.ts` holds the type `Status` and joins the rules |
-| Which issues belong to the map, the spec and the acceptance | `src/status/work.ts` | one function for each group. Every rule uses these |
+| Which issues belong to the map, the spec and the acceptance, and which are pieces of work | `src/status/work.ts` | one function for each group. Every rule uses these |
 | A section of the page, with its words | `src/page/` | one file for each section: `steps.ts`, `parts.ts`. `page.ts` holds the frame and puts the sections in order |
 | Words that several sections use, such as a date | `src/page/words.ts` | `<what>InWords` |
 | Colors, sizes, spaces | `src/page/styles.css` | custom properties with the token names of `docs/design.md` |
-| A file that the page loads, such as a typeface or a picture | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/` |
+| A file that the page loads, such as a typeface, a picture or its script | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/`. The script is plain JavaScript, because nothing compiles it |
 | A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts`. The tests of `github.ts` are in `reading.test.ts` |
-| A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it |
+| A test of the whole program | `tests/build.test.ts` | it runs `src/build.ts` in a folder of its own, with `tests/facts/network.ts` in the place of the network |
+| A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it. `open` takes the time of the reading and the time on the reader's clock, and sets that clock before the page loads |
 | Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
-| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, and `with<What>` for facts that are added to one of them, such as `withDecisions` |
+| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, and `with<What>` for facts that are added to one of them, such as `withDecisions`. `READ_AT` is the time of the reading for a test that needs no other |
+| A step of the pipeline that two workflows share | `.github/scripts/` | a bash file named after what it does, such as `publish.sh`. It takes its input from the environment and says so in its first lines |
 
 ## How a slice is built
 
@@ -75,6 +77,7 @@ Record the answers again only when a test needs another state of a real project:
 | Kind | What it proves | Command |
 | --- | --- | --- |
 | Rules and readings, with Node's test runner | Each rule of the spec at its edges, and a refused or incomplete answer of GitHub | `npm test` |
+| The whole program, with the same runner | A refused or incomplete answer ends the run with a failure and leaves the last page in `dist/` | `npm test` |
 | The finished page, with Playwright and axe | A reader finds each fact by its words, at phone and laptop width, with the keyboard, and with no accessibility fault that a tool can find | `npm run test:browser` |
 
 `npm run check` runs lint, types and both kinds. The pipeline runs the same command on each pull request and before each deploy, and then builds the page with the real facts. A builder's computer uses the installed Chrome. The pipeline uses the browser that belongs to Playwright.
@@ -86,12 +89,21 @@ Record the answers again only when a test needs another state of a real project:
 | Local | `dist/index.html` | `npm run build` |
 | Staging | https://ammfed.github.io/status-page-pilot/staging/ | `.github/workflows/deploy.yml`, on each merge to the main branch |
 | Production | https://ammfed.github.io/status-page-pilot/ | `.github/workflows/deploy.yml`, on a version tag, or by hand with the name of an existing version tag, after approval |
+| Both, with new facts and the same code | The same addresses | `.github/workflows/refresh.yml`, every hour, when a release changes and when an issue that a builder wrote changes. It needs no approval |
 
 One job checks and builds with read access. A second job, which runs no package, puts the finished files on the branch `gh-pages`: staging changes only `staging/`, and production changes everything except `staging/`. The page uses relative links only, because it is served from both paths.
 
+New code reaches a target only through a deploy. Each deploy leaves the commit that it was built from in `commit.txt` beside the page. A refresh reads that file for each target, builds that commit again and publishes it, so the facts are new and the code is the same. A target that was never deployed has no such file and is left out. A refresh publishes only while the target still runs the commit that it built, so a deploy that comes at the same moment wins, and the next refresh takes its code. The two targets are built and published apart, so a fault in the code of staging cannot hold production back.
+
+When GitHub refuses or cuts short an answer, the program ends with a failure in the step Build. No page reaches the job that publishes, which stops at its first step, and the last page stays.
+
+Both workflows publish with the same two files in `.github/scripts/`: `publish.sh` writes the branch, and `wait-until-served.sh` checks the address. When the branch changed since the checkout, `publish.sh` takes the newest branch and places its files again. It does not rebase, because a deploy and a refresh can write the same target, and a rebase could mix two pages.
+
+GitHub Pages builds the site again after each push to `gh-pages`, and asks for at most 10 builds in an hour as a soft limit. The hourly run makes two. An hour with many changes of issues can make more than 10. The jobs that publish one target run one after the other, and each waits until the address serves its page, which keeps the number down.
+
 ## Quality needs
 
-- The facts are never older than 24 hours without a warning. A run starts every hour.
+- The facts are never older than 24 hours without a warning. A run starts every hour and after a change, and the reader's browser gives the warning when the runs stop.
 - The page works in the current versions of Chrome, Safari, Firefox and Edge, at 390 pixels and wider.
 - WCAG 2.2, level AA.
 - No cost: free GitHub features only.

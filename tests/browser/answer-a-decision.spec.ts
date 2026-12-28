@@ -74,6 +74,18 @@ test("with five decisions, the first screen shows three and leads to a list of a
   await expect(all).toBeInViewport();
 });
 
+test("on a narrow phone the button goes under a text that has no space beside it", async ({
+  open,
+}) => {
+  const page = await open({ facts: atImprove() });
+  await page.setViewportSize({ width: 320, height: 568 });
+  const version = await page.locator(".panel h2").boundingBox();
+  const button = await page.locator(".panel .go").boundingBox();
+  if (!version || !button) throw new Error("The version and the button must both be on the page");
+  expect(version.height).toBeLessThan(30);
+  expect(button.y).toBeGreaterThan(version.y + version.height);
+});
+
 test("the decision that waits longest stands first", async ({ open }) => {
   const facts = recorded();
   facts.issues.push(

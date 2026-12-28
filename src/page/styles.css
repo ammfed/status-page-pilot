@@ -811,6 +811,15 @@ footer a:focus-visible {
 
   .panel ol {
     margin-block-start: 0.5rem;
+  /* The button goes under the text where the text would get narrower than this. */
+  .panel.solo {
+    flex-wrap: wrap;
+  }
+
+  .solo div {
+    flex: 1 1 9rem;
+  }
+
   }
 
   .panel li,

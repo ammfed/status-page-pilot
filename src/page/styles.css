@@ -299,6 +299,11 @@ h1 {
 
 .steps .now .state {
   color: var(--ink);
+  font-weight: 750;
+}
+
+.steps .later .state {
+  font-weight: 450;
 }
 
 /* The panel for what waits: ink while a decision waits, paper with a thin line when none does. */
@@ -379,8 +384,8 @@ h1 {
 
 /* A link in a line of its own is as high as a finger needs. */
 .release a,
-.panel .all a,
-footer a {
+.foot a,
+.panel .all a {
   display: inline-block;
   padding-block: 0.1rem;
   color: inherit;
@@ -422,7 +427,7 @@ footer a {
 .panel a:focus-visible,
 .decisions a:focus-visible,
 .release a:focus-visible,
-footer a:focus-visible {
+.foot a:focus-visible {
   outline: 3px solid var(--works);
   outline-offset: 3px;
 }
@@ -674,7 +679,7 @@ footer a:focus-visible {
 }
 
 /* The end of the page: the time of the reading, and the link for builders. */
-.below footer {
+.below .foot {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -682,6 +687,15 @@ footer a:focus-visible {
   margin-block-start: 3.5rem;
   color: var(--quiet);
   font-size: 1.0625rem;
+}
+
+/* Too narrow for the note beside the name and the count, so it stands above them. */
+@media (max-width: 1279px) {
+  .old {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-block-end: 1rem;
+  }
 }
 
 @media (max-width: 1099px) {
@@ -696,15 +710,6 @@ footer a:focus-visible {
 
   .screen,
   .below {
-/* Too narrow for the note beside the name and the count, so it stands above them. */
-@media (max-width: 1279px) {
-  .old {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-block-end: 1rem;
-  }
-}
-
     width: min(34rem, 100% - 2rem);
   }
 
@@ -806,6 +811,15 @@ footer a:focus-visible {
     padding-inline: 1rem 0.8rem;
   }
 
+  /* The button goes under the text where the text would get narrower than this. */
+  .panel.solo {
+    flex-wrap: wrap;
+  }
+
+  .solo div {
+    flex: 1 1 9rem;
+  }
+
   .panel.trio {
     display: block;
     padding-block: 0.75rem 0.85rem;
@@ -818,15 +832,6 @@ footer a:focus-visible {
 
   .panel ol {
     margin-block-start: 0.5rem;
-  /* The button goes under the text where the text would get narrower than this. */
-  .panel.solo {
-    flex-wrap: wrap;
-  }
-
-  .solo div {
-    flex: 1 1 9rem;
-  }
-
   }
 
   .panel li,
@@ -845,9 +850,7 @@ footer a:focus-visible {
     font-size: 1.0625rem;
   }
 
-  .decisions li,
-  .release h3,
-  .release p {
+  .decisions li {
     font-size: 1.125rem;
   }
 
@@ -855,13 +858,10 @@ footer a:focus-visible {
     font-size: 1rem;
   }
 
-  .below footer {
-    display: block;
+  .below .foot {
+    display: grid;
+    gap: 0.6rem;
     margin-block-start: 2.5rem;
-  }
-
-  .below footer p + p {
-    margin-block-start: 0.6rem;
   }
 
   /* The floor plan on a phone, in units of 1/358 of the width. The sizes are those that

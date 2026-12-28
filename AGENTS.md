@@ -44,15 +44,15 @@ When the shared record and a ticket disagree, name the difference in the pull re
 
 - While you work, run the tests for what you changed. Run the full suite once before the pull request, so that the pipeline's run of it brings no surprise.
 
-  | Command                                       | What it does                                                      |
-  | --------------------------------------------- | ----------------------------------------------------------------- |
-  | `npm run check`                               | Everything below except the build. The pipeline runs this command |
-  | `npm run lint`, `npx biome check --write`     | Lint and format, and the same with repair                         |
-  | `npm run types`                               | Type check                                                        |
-  | `npm test`, `node --test tests/step.test.ts`  | Rules and readings, and one file of them                          |
-  | `npm run test:browser`                        | The finished page in Chrome, at phone and laptop width            |
-  | `CI=1 npm run test:browser`                   | The same in the browser of the pipeline, which draws text wider   |
-  | `GITHUB_TOKEN=$(gh auth token) npm run build` | The page with the real facts, in `dist/`                          |
+  | Command                                                       | What it does                                                                                 |
+  | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+  | `npm run check`                                               | Everything below except the build. The pipeline runs this command                            |
+  | `npm run lint`, `npx biome check --write`                     | Lint and format, and the same with repair                                                    |
+  | `npm run types`                                               | Type check                                                                                   |
+  | `npm test`, `node --test tests/step.test.ts`                  | Rules and readings, and one file of them                                                     |
+  | `npm run test:browser`                                        | The finished page in Chrome, at phone and laptop width                                       |
+  | `CI=1 npm run test:browser`                                   | The same in the browser of the pipeline, which draws text wider                              |
+  | `GITHUB_TOKEN=$(gh auth token) npm run build`                 | The page with the real facts, in `dist/`                                                     |
   | `node .claude/skills/verify-status-page/verify.mjs <address>` | A deployed page against the facts of the repository. The skill `verify-status-page` says how |
 
 - When you change the layout of the page, run the browser tests in both browsers. `npx playwright install --only-shell chromium` installs the browser of the pipeline once. It draws the same text up to 2 percent wider than Chrome, so a title that fills its line in Chrome can take a line more there.

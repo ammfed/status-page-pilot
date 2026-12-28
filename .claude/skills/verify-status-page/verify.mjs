@@ -2,8 +2,8 @@
 // Opens a deployed status page as a reader does, compares what it says with the facts of the
 // repository, and keeps the evidence. It reads only, so it is safe on production.
 //
-//   node .claude/skills/verify-status-page/verify.mjs <address> [--smoke] [--only id,id] [--out folder]
-//   node .claude/skills/verify-status-page/verify.mjs doctor <address>
+//   node .claude/skills/verify-status-page/verify.mjs <address> [--smoke] [--only id,id] [--expect ref] [--out folder]
+//   node .claude/skills/verify-status-page/verify.mjs doctor <address> [--expect ref]
 
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -20,6 +20,8 @@ const flag = (name) => {
 };
 const only = flag("--only")?.split(",");
 const outFlag = flag("--out");
+// The branch, tag or commit that the page must be built from, such as origin/main or v1.0.0.
+const expect = flag("--expect");
 const smoke = args.includes("--smoke");
 const address = args.find((arg) => /^https?:/.test(arg))?.replace(/\/?$/, "/");
 if (!address) {
@@ -36,11 +38,16 @@ const place = address
   .replace(/[^a-z0-9]+/gi, "-")
   .replace(/-$/, "");
 const out = outFlag ?? join("verification", `${place}-${stamp}`);
-await mkdir(out, { recursive: true });
 
 // The smoke run: the few main paths. Every run only reads, so this is a matter of time, not of safety.
 const SMOKE = ["page", "parts", "fresh"];
 const results = [];
+const IDS = ["page", "parts", "steps", "movement", "decisions", "release", "fresh", "devices"];
+const unknown = (only ?? []).filter((id) => !IDS.includes(id));
+if (unknown.length > 0) {
+  console.error(`No feature has the id ${unknown.join(", ")}. The ids are: ${IDS.join(", ")}.`);
+  process.exit(2);
+}
 const wanted = (id) => (only ? only.includes(id) : !smoke || SMOKE.includes(id));
 
 /** One feature of the map in `features/`. A check that throws fails with the sentence it threw. */
@@ -90,17 +97,30 @@ async function doctor() {
   lines.push(`Facts read: ${readAt}, ${minutes} minutes ago`);
   // The refresh runs every hour and GitHub can start it late.
   const late = minutes > 150;
+  let other = false;
+  if (expect) {
+    const wanted = execFileSync("git", ["rev-parse", `${expect}^{commit}`], {
+      encoding: "utf8",
+    }).trim();
+    other = wanted !== commit;
+    lines.push(
+      other
+        ? `The page is not built from ${expect} (${wanted}). A deploy that has not finished shows the commit before it.`
+        : `The page is built from ${expect}`,
+    );
+  }
   if (late)
     lines.push(
       "The facts are older than 150 minutes, so look at the newest run of the refresh workflow.",
     );
-  return { commit, readAt, lines, ok: Boolean(known) && !late };
+  return { commit, readAt, lines, ok: Boolean(known) && !late && !other };
 }
 
 const doc = await doctor().catch((error) => ({ lines: [error.message], ok: false }));
 console.log(doc.lines.join("\n"));
 if (doctorOnly) process.exit(doc.ok ? 0 : 1);
 if (!doc.readAt) process.exit(1);
+await mkdir(out, { recursive: true });
 
 // ---- The facts of the repository, read here and not by the code of the page.
 
@@ -156,9 +176,13 @@ const parts = (spec ? childrenOf(spec) : []).filter(
   (issue) => !["not_planned", "duplicate"].includes(issue.state_reason),
 );
 // A fact that changed after the page read the facts makes a comparison worthless until the next refresh.
-const changedSince = issues
-  .filter((issue) => Date.parse(issue.updated_at) > Date.parse(doc.readAt))
-  .map((issue) => `#${issue.number}`);
+const after = (time) => Date.parse(time) > Date.parse(doc.readAt);
+const changedSince = [
+  ...issues.filter((issue) => after(issue.updated_at)).map((issue) => `#${issue.number}`),
+  ...releases
+    .filter((release) => after(release.published_at))
+    .map((release) => `the release ${release.tag_name}`),
+];
 if (changedSince.length > 0) {
   console.log(
     `Changed on GitHub after the page read its facts: ${changedSince.join(", ")}. A difference in these can be the wait for the next refresh.`,
@@ -217,7 +241,11 @@ await feature("parts", "See what works and what comes next", async () => {
     );
   same(
     rooms,
-    parts.map((issue) => [issue.title, stateOf(issue)]),
+    // The page never shows a title that an outsider wrote, because its author can change it.
+    parts.map((issue) => [
+      BUILDERS.includes(issue.author_association) ? issue.title : "A part without a name",
+      stateOf(issue),
+    ]),
     "The rooms",
   );
   return [`${count}, ${rooms.length} rooms in the order of the spec #${spec?.number}`];
@@ -289,16 +317,23 @@ await feature("decisions", "See each decision that waits for you", async () => {
       issue.labels.some(({ name }) => ["ready-for-human", "acceptance"].includes(name)),
     )
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.number - b.number);
-  const links = await page
-    .locator(".panel, .decisions")
-    .getByRole("link", { name: /^Answer/ })
-    .evaluateAll((all) => all.map((link) => link.href));
+  const linksIn = (place) =>
+    page
+      .locator(place)
+      .getByRole("link", { name: /^Answer/ })
+      .evaluateAll((all) => all.map((link) => link.href));
   const expected = waiting.map((issue) => issue.html_url);
+  same(await linksIn(".panel"), expected.slice(0, 3), "The buttons of the panel");
   same(
-    [...new Set(links)],
-    waiting.length > 3 ? expected : expected.slice(0, 3),
-    "The links to answer",
+    await linksIn(".decisions"),
+    waiting.length > 3 ? expected : [],
+    "The list of all decisions",
   );
+  const questions = await page.locator(".panel").innerText();
+  for (const { title } of waiting.slice(0, 3)) {
+    if (!questions.includes(title))
+      throw new Error(`The panel does not show the question "${title}"`);
+  }
   const heading = await page.locator(".panel h2").innerText();
   const stable = releases.filter((release) => !release.prerelease);
   const newest = stable.sort((a, b) => a.published_at.localeCompare(b.published_at)).at(-1);
@@ -433,7 +468,7 @@ const report = [
       `| ${name} (\`${id}\`) | ${result} | ${notes.join("<br>")} |`,
   ),
   "",
-  `Result: ${failed.length === 0 ? "pass" : `${failed.length} failed`}. Evidence: this folder.`,
+  `Result: ${failed.length > 0 ? `${failed.length} failed` : doc.ok ? "pass" : "the features pass, but the doctor found a problem, which the first lines name"}. Evidence: this folder.`,
   "",
 ].join("\n");
 await writeFile(join(out, "report.md"), report);

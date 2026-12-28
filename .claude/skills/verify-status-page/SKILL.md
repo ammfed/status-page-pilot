@@ -31,10 +31,20 @@ To verify a change before it is deployed, the browser tests are the tool: `npm r
 ## Doctor
 
 ```bash
-node .claude/skills/verify-status-page/verify.mjs doctor <address>
+git fetch --tags origin
+node .claude/skills/verify-status-page/verify.mjs doctor <address> --expect origin/main
 ```
 
-It prints the commit that the page was built from, whether this copy of the repository knows that commit, and how old the facts of the page are. It exits with 1 when the address does not answer, when the commit is unknown (run `git fetch`), or when the facts are older than 150 minutes (look at the newest run of the workflow `refresh`). Run it first whenever a result looks wrong. A deploy that has not finished shows the commit before it.
+It prints the commit that the page was built from, whether this copy of the repository knows that commit, and how old the facts of the page are. `--expect` takes the branch, tag or commit that the page must be built from: `origin/main` for staging after a merge, and the version tag for production. Without it the doctor accepts any known commit, also the one before a deploy.
+
+It exits with 1 in these cases:
+
+- The address does not answer. Production answers 404 until the first version tag is deployed, and then there is nothing to verify.
+- The commit is unknown. Run `git fetch --tags origin`.
+- The page is not built from the expected commit. A deploy takes about five minutes: `gh run list --workflow deploy.yml --limit 3` shows it. Run the doctor again when the run has finished.
+- The facts are older than 150 minutes. Look at the newest run of the workflow `refresh`, as `docs/operations.md` says.
+
+Run it first whenever a result looks wrong. Every other run starts with the doctor too, takes `--expect` too, and exits with 1 when the doctor found a problem.
 
 ## Drive
 
@@ -43,7 +53,7 @@ It prints the commit that the page was built from, whether this copy of the repo
 node .claude/skills/verify-status-page/verify.mjs <address>
 # The smoke run: the page opens, the count and the rooms are right, the time of the reading is right
 node .claude/skills/verify-status-page/verify.mjs <address> --smoke
-# Chosen features, by the ids of the map
+# Chosen features, by the ids of the map. An id that the map does not have stops the run
 node .claude/skills/verify-status-page/verify.mjs <address> --only decisions,release
 ```
 
@@ -69,5 +79,6 @@ The script closes the browser that it started. It leaves no process, and it writ
 ## Limits
 
 - The feature `setup` (show another project) is not part of a deployed page. `features/setup.md` has its own commands.
-- The script checks the step on the page with two signs only: no step after Build while a part is open, and no step after Plan while no parts are planned. The full rules for a step are tested in `tests/step.test.ts`.
+- The script checks the step on the page with two signs only: no step after Build while a part is open, and no step after Plan while no parts are planned. A step that is too early passes. The full rules for a step are tested in `tests/step.test.ts`, and `features/steps.md` says how to compare the signs by hand.
+- In a room, the script checks the title and the state. It does not check the day after "Works since" or the list of finished parts.
 - It does not try a real screen reader, Safari or Firefox.

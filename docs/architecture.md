@@ -52,7 +52,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it. `open` takes the time of the reading and the time on the reader's clock, and sets that clock before the page loads |
 | Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
 | A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, `<how many>Parts`, such as `manyParts`, and `with<What>` for facts that are added to one of them, such as `withDecisions`. `READ_AT` is the time of the reading for a test that needs no other |
-| A step of the pipeline that two workflows share | `.github/scripts/` | a bash file named after what it does, such as `publish.sh`. It takes its input from the environment and says so in its first lines |
+| A step of the pipeline that two workflows share | `.github/scripts/` | a bash file named after what it does, such as `publish.sh`. It takes its input from the environment and says so in its first lines. Its test is in `tests/pipeline.test.ts` |
 
 ## How a slice is built
 
@@ -61,7 +61,7 @@ A slice adds one fact to the page: the call in Reading, the field in `Facts`, th
 - **Errors** that a builder can correct are a `Problem` (`src/problem.ts`). It stops the run with one sentence that says what is wrong and what to correct. Any other error is a defect and shows its stack. A run that stops publishes nothing, so the last good page stays.
 - **Validation** happens where data enters: the configuration in `src/config.ts`, GitHub's answers in Reading. Later code trusts the types.
 - **Logging** is one line for each run: the project, the time and the number of facts. The run's page on GitHub keeps it.
-- **Configuration** is `status.config.json`. The program takes no other setting except the token `GITHUB_TOKEN`.
+- **Configuration** is `status.config.json`. No name or address of the project stands anywhere else in `src/` or in the workflows. The program takes no other setting except the token `GITHUB_TOKEN`.
 - **A link to GitHub** is built in Page from the `repository` of the configuration and a number that Status gives, as `src/page/decisions.ts` does. The link for builders in `src/page/foot.ts` needs only the `repository`. No address from GitHub's answers is written into the page.
 
 Reference slice: the step of the project (#12). Follow it from end to end:
@@ -71,7 +71,7 @@ Reference slice: the step of the project (#12). Follow it from end to end:
 3. `src/page/steps.ts` turns that field of `Status` into words and HTML. `tests/browser/read-the-step.spec.ts` reads the finished page as a reader does, at both widths.
 4. `tests/browser/open-the-page.spec.ts` checks what is true for the whole page: accessibility, its own files only, no sideways scroll and hostile text. A new state of the page is added there.
 
-Record the answers again only when a test needs another state of a real project: `GITHUB_TOKEN=$(gh auth token) node tests/facts/record.ts <state>`. An existing file stays as it is, because tests hold its values. A state that no real project has is made by changing the copy that `recorded()` returns, inside the test or in `states.ts`. When Reading needs a new field of GitHub's answer, add the field to `KEPT` in `record.ts` too.
+Record the answers again only when a test needs another state of a real project: `GITHUB_TOKEN=$(gh auth token) node tests/facts/record.ts <state>`. An existing file stays as it is, because tests hold its values. The script records the project that `status.config.json` names, so name another project there while you record it. `itsdangerous-released.json` holds a project that does not follow the workflow, and proves that the page of another project needs a change of the configuration only. A state that no real project has is made by changing the copy that `recorded()` returns, inside the test or in `states.ts`. When Reading needs a new field of GitHub's answer, add the field to `KEPT` in `record.ts` too.
 
 ## Tests
 

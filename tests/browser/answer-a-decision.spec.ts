@@ -1,8 +1,8 @@
 import { recorded } from "../facts/recorded.ts";
 import { atImprove, decision, issue, QUESTIONS, withDecisions } from "../facts/states.ts";
-import { expect, focusOrder, type Site, test } from "./site.ts";
+import { config, expect, focusOrder, type Site, test } from "./site.ts";
 
-const ISSUES = "https://github.com/ammfed/status-page-pilot/issues/";
+const ISSUES = `https://github.com/${config.repository}/issues/`;
 const INK = "rgb(14, 27, 55)";
 const PAPER = "rgb(255, 255, 255)";
 const WORKS = "rgb(26, 68, 172)";

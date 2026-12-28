@@ -14,7 +14,7 @@ export async function readFacts(
   token?: string,
   request: typeof fetch = fetch,
 ): Promise<Facts> {
-  const github = connect(token, request);
+  const github = connect(repository, token, request);
   const project = `${API}/repos/${repository}`;
   const page = `https://github.com/${repository}/`;
 
@@ -76,7 +76,7 @@ async function readSigns(github: GitHub, project: string): Promise<Pick<Facts, "
 
 type GitHub = ReturnType<typeof connect>;
 
-function connect(token: string | undefined, request: typeof fetch) {
+function connect(repository: string, token: string | undefined, request: typeof fetch) {
   const headers: Record<string, string> = {
     accept: "application/vnd.github+json",
     "x-github-api-version": "2026-03-10",
@@ -91,6 +91,12 @@ function connect(token: string | undefined, request: typeof fetch) {
     };
     const signal = AbortSignal.timeout(30_000);
     const answer = await request(address, { headers, signal }).catch(broken);
+    // GitHub answers 404 for a private project too, so that nobody learns that it exists.
+    if (answer.status === 404) {
+      throw new Problem(
+        `GitHub shows no public project "${repository}", so write "repository" in status.config.json as "owner/name" of a project that exists and is public.`,
+      );
+    }
     if (!answer.ok) {
       throw new Problem(
         `GitHub refused ${address} with status ${answer.status}, so ${remedy(answer.status)}.`,
@@ -117,7 +123,6 @@ function connect(token: string | undefined, request: typeof fetch) {
 function remedy(status: number): string {
   if (status === 401) return "give a valid GITHUB_TOKEN or none";
   if (status === 403 || status === 429) return "set GITHUB_TOKEN or wait an hour";
-  if (status === 404) return 'check "repository" in status.config.json';
   return "run again later";
 }
 

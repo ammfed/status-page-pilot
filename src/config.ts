@@ -9,8 +9,18 @@ export type Config = {
   product: string | null;
 };
 
+const KEYS = ["repository", "name", "summary", "product"];
+
 export function readConfig(text: string): Config {
-  const { repository, name, summary, product = null } = parse(text);
+  const values = parse(text);
+  // First, because a misspelled key also leaves the right one missing.
+  const unknown = Object.keys(values).find((key) => !KEYS.includes(key));
+  if (unknown !== undefined) {
+    throw new Problem(
+      `In status.config.json, "${unknown}" is not a known key, so remove it or write "repository", "name", "summary" or "product".`,
+    );
+  }
+  const { repository, name, summary, product = null } = values;
   if (!isText(repository) || !/^[\w.-]+\/[\w.-]+$/.test(repository)) {
     throw wrong("repository", 'the project on GitHub, written as "owner/name"');
   }
@@ -23,11 +33,18 @@ export function readConfig(text: string): Config {
 }
 
 function parse(text: string): Record<string, unknown> {
+  let values: unknown;
   try {
-    return Object(JSON.parse(text));
+    values = JSON.parse(text);
   } catch {
     throw new Problem("status.config.json is not valid JSON, so correct its commas and quotes.");
   }
+  if (typeof values !== "object" || values === null || Array.isArray(values)) {
+    throw new Problem(
+      'status.config.json must hold "repository", "name" and "summary" between { and }, and "product" when there is one.',
+    );
+  }
+  return values as Record<string, unknown>;
 }
 
 function isText(value: unknown): value is string {

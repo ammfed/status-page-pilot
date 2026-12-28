@@ -2,26 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;self&#39;; font-src &#39;self&#39;; img-src &#39;self&#39;; script-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;self&#39; &#39;sha256-cL6D5sLK5VPfmxRIhayuja4tWi57MygCwVcWbntvkuY=&#39;; font-src &#39;self&#39;; img-src &#39;self&#39;; script-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Status page pilot (Step 5 of 8: Build)</title>
+<title>Status page pilot: 7 of 8 parts work</title>
 <meta name="description" content="A page that shows where a software project stands.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<style>.plan{--h:428;--ph:810;--fs:24;--fx:18.5;--fw:16.5;--py:17;--px:20}
+.room:nth-child(1){--x:14;--y:14;--w:434;--d:131;--qx:9;--qy:9;--qw:340;--qd:97}
+.room:nth-child(2){--x:14;--y:153;--w:213;--d:261;--qx:9;--qy:112;--qw:167;--qd:177}
+.room:nth-child(3){--x:235;--y:153;--w:213;--d:261;--qx:182;--qy:112;--qw:167;--qd:177}
+.room:nth-child(4){--x:456;--y:14;--w:212;--d:248;--qx:9;--qy:295;--qw:167;--qd:177}
+.room:nth-child(5){--x:676;--y:14;--w:213;--d:248;--qx:182;--qy:295;--qw:167;--qd:177}
+.room:nth-child(6){--x:456;--y:270;--w:433;--d:144;--qx:9;--qy:478;--qw:340;--qd:117}
+.room:nth-child(7){--x:897;--y:14;--w:289;--d:196;--qx:9;--qy:601;--qw:340;--qd:97}
+.room:nth-child(8){--x:897;--y:218;--w:289;--d:196;--qx:9;--qy:704;--qw:340;--qd:97}</style>
+<script src="age.js" defer></script>
 </head>
 <body>
 <main>
 <div class="screen">
 <header>
+<div class="age" role="status"><p class="old" hidden><strong>These facts are more than 24 hours old.</strong> They were read on <time datetime="2026-12-28T09:15:23.570Z">28 December 2026 at 09:15 UTC</time>.</p></div>
+<div class="who">
 <h1>Status page pilot</h1>
 <p>A page that shows where a software project stands.</p>
+</div>
+<div class="how">
+<h2 class="count">7 of 8 parts work</h2>
+<p class="next">1 is being made now</p>
+</div>
 </header>
+<div class="facts">
+<section class="fact movement moving">
+<h2><span>Moving</span></h2>
+<p>Last part finished on <time datetime="2026-12-28">28 December 2026</time></p>
+</section>
 <section class="fact">
-<h2>Step 5 of 8: Build</h2>
+<h2>Step 5 of 8: Build</h2>
 <p>The team makes the parts, one by one.</p>
 </section>
+<section class="panel quiet">
+<h2>Nothing waits for you</h2>
+</section>
+</div>
+<p class="read-at">Facts read: <time datetime="2026-12-28T09:15:23.570Z">28 December 2026 at 09:15 UTC</time></p>
+<div class="plan">
+<svg class="laptop" viewBox="0 0 1200 428" aria-hidden="true" focusable="false"><rect class="wall" x="0" y="0" width="456" height="153"/><rect class="wall" x="0" y="145" width="235" height="283"/><rect class="wall" x="227" y="145" width="229" height="283"/><rect class="wall" x="448" y="0" width="228" height="270"/><rect class="wall" x="668" y="0" width="229" height="270"/><rect class="wall" x="448" y="262" width="449" height="166"/><rect class="wall" x="889" y="0" width="311" height="218"/><rect class="wall" x="889" y="210" width="311" height="218"/><rect class="ground" x="14" y="14" width="434" height="131"/><rect class="floor works" x="17" y="17" width="428" height="125"/><rect class="ground" x="14" y="153" width="213" height="261"/><rect class="floor works" x="17" y="156" width="207" height="255"/><rect class="ground" x="235" y="153" width="213" height="261"/><rect class="floor works" x="238" y="156" width="207" height="255"/><rect class="ground" x="456" y="14" width="212" height="248"/><rect class="floor works" x="459" y="17" width="206" height="242"/><rect class="ground" x="676" y="14" width="213" height="248"/><rect class="floor works" x="679" y="17" width="207" height="242"/><rect class="ground" x="456" y="270" width="433" height="144"/><rect class="floor works" x="459" y="273" width="427" height="138"/><rect class="edge" x="897" y="14" width="289" height="196"/><rect class="floor now" x="900" y="17" width="283" height="190"/><rect class="ground" x="897" y="218" width="289" height="196"/><rect class="floor works" x="900" y="221" width="283" height="190"/><rect class="ground" x="167" y="142" width="40" height="14"/><rect class="floor works" x="170" y="141" width="34" height="16"/><rect class="ground" x="224" y="304" width="14" height="40"/><rect class="floor works" x="223" y="307" width="16" height="34"/><rect class="ground" x="445" y="187" width="14" height="40"/><rect class="floor works" x="444" y="190" width="16" height="34"/><rect class="ground" x="665" y="152" width="14" height="40"/><rect class="floor works" x="664" y="155" width="16" height="34"/><rect class="ground" x="829" y="259" width="40" height="14"/><rect class="floor works" x="832" y="258" width="34" height="16"/><rect class="ground" x="886" y="322" width="14" height="40"/><rect class="floor works" x="885" y="325" width="16" height="34"/><rect class="ground" x="0" y="85" width="17" height="40"/><rect class="floor works" x="0" y="88" width="18" height="34"/></svg>
+<svg class="phone" viewBox="0 0 358 810" aria-hidden="true" focusable="false"><rect class="wall" x="0" y="0" width="358" height="112"/><rect class="wall" x="0" y="106" width="182" height="189"/><rect class="wall" x="176" y="106" width="182" height="189"/><rect class="wall" x="0" y="289" width="182" height="189"/><rect class="wall" x="176" y="289" width="182" height="189"/><rect class="wall" x="0" y="472" width="358" height="129"/><rect class="wall" x="0" y="595" width="358" height="109"/><rect class="wall" x="0" y="698" width="358" height="112"/><rect class="ground" x="9" y="9" width="340" height="97"/><rect class="floor works" x="11" y="11" width="336" height="93"/><rect class="ground" x="9" y="112" width="167" height="177"/><rect class="floor works" x="11" y="114" width="163" height="173"/><rect class="ground" x="182" y="112" width="167" height="177"/><rect class="floor works" x="184" y="114" width="163" height="173"/><rect class="ground" x="9" y="295" width="167" height="177"/><rect class="floor works" x="11" y="297" width="163" height="173"/><rect class="ground" x="182" y="295" width="167" height="177"/><rect class="floor works" x="184" y="297" width="163" height="173"/><rect class="ground" x="9" y="478" width="340" height="117"/><rect class="floor works" x="11" y="480" width="336" height="113"/><rect class="edge" x="9" y="601" width="340" height="97"/><rect class="floor now" x="11" y="603" width="336" height="93"/><rect class="ground" x="9" y="704" width="340" height="97"/><rect class="floor works" x="11" y="706" width="336" height="93"/><rect class="ground" x="0" y="64" width="11" height="28"/><rect class="floor works" x="0" y="66" width="12" height="24"/></svg>
+<ol role="list" aria-label="The parts of the product">
+<li class="room works"><p class="title">See how far the project is</p><p class="text">Eight steps, with the current one marked.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room works"><p class="title">See whether the project is moving</p><p class="text">One word: Moving, Slow or Stuck.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room works"><p class="title">See what works and what comes next</p><p class="text">This plan, with a room for each part.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room works"><p class="title">See each decision that waits for you</p><p class="text">Each question, with a button to answer it.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room works"><p class="title">Open the newest release</p><p class="text">The version, its date and a link.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room works"><p class="title">Know how fresh the facts are</p><p class="text">The time of the last reading, and a warning when it is old.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+<li class="room now"><p class="status">Being made now</p><p class="title">Read the page on any device</p><p class="text">Phone, laptop or the screen in a meeting room.</p></li>
+<li class="room works"><p class="title">Set the page up for another project</p><p class="text">One file to change.</p><p class="status">Works since <time datetime="2026-12-28">28 December 2026</time></p></li>
+</ol>
+</div>
 </div>
 <div class="below">
+
+
 <section>
 <h2>The eight steps to the finished product</h2>
 <ol class="steps" role="list">
@@ -35,6 +78,28 @@
 <li class="later"><h3>8. Improve</h3><p class="state">Comes later</p><p>The team learns and makes it better.</p></li>
 </ol>
 </section>
+<div class="two">
+<section>
+<h2>Finished parts, newest first</h2>
+<ol class="list" role="list">
+<li><p class="title">See each decision that waits for you</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">Open the newest release</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">Know how fresh the facts are</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">Set the page up for another project</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">See whether the project is moving</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">See what works and what comes next</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+<li><p class="title">See how far the project is</p><p class="end"><time datetime="2026-12-28">28 December 2026</time></p></li>
+</ol>
+</section>
+<section class="release">
+<h2>Release</h2>
+<p>No release yet. The first one comes at step 7, Ship.</p>
+</section>
+</div>
+<footer class="foot">
+<p>Facts read: <time datetime="2026-12-28T09:15:23.570Z">28 December 2026 at 09:15 UTC</time></p>
+<p><a href="https://github.com/ammfed/status-page-pilot">For builders: this project on GitHub</a></p>
+</footer>
 </div>
 </main>
 </body>

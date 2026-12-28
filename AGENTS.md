@@ -19,6 +19,8 @@ Five files keep each ticket consistent with the tickets before it. A session sta
 - `docs/architecture.md`: the parts, their boundaries and the stack.
 - `docs/adr/`: the hard decisions and their reasons.
 
+`docs/operations.md` says how the page is deployed, checked, rolled back and watched.
+
 Each ticket ends with the heading `## Follow`, which names a finished slice. Read the code and the tests of that slice, and build the same way: the same structure, names, error handling and test style. The first ticket has no slice to follow, and says so there. It sets the patterns and records them in the shared record.
 
 When your change adds a pattern that later tickets should follow, such as a new kind of component, a new way to call a service or a new term, record it in the file it belongs to in the same pull request. A pattern that lives only in the code gets built differently by the next session.
@@ -51,6 +53,7 @@ When the shared record and a ticket disagree, name the difference in the pull re
   | `npm run test:browser`                        | The finished page in Chrome, at phone and laptop width            |
   | `CI=1 npm run test:browser`                   | The same in the browser of the pipeline, which draws text wider   |
   | `GITHUB_TOKEN=$(gh auth token) npm run build` | The page with the real facts, in `dist/`                          |
+  | `node .claude/skills/verify-status-page/verify.mjs <address>` | A deployed page against the facts of the repository. The skill `verify-status-page` says how |
 
 - When you change the layout of the page, run the browser tests in both browsers. `npx playwright install --only-shell chromium` installs the browser of the pipeline once. It draws the same text up to 2 percent wider than Chrome, so a title that fills its line in Chrome can take a line more there.
 - Do what the ticket asks, so that the pull request stays small enough to review. List other work you noticed at the end of the pull request, for a new ticket.
@@ -71,6 +74,10 @@ The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`,
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the root of the repository. See `docs/agents/domain.md`.
+
+### Verification
+
+The skill `verify-status-page` in `.claude/skills/` drives a deployed page and keeps the evidence. When a ticket adds a feature that a reader can use, add it to the map in that skill's `features/` folder in the same pull request.
 
 ## Project rules
 

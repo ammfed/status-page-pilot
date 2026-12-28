@@ -76,7 +76,7 @@ for (const [what, change] of notCounted) {
   });
 }
 
-test("a project with nothing finished has no movement", () => {
+test("a project with no finished piece of work has no movement", () => {
   const facts = recorded();
   for (const each of facts.issues) reopen(each);
   assert.equal(movementOf(facts), null);

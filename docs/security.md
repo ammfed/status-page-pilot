@@ -16,7 +16,7 @@ The page has no form, no sign-in, no cookie and no tracking.
 
 | Entry point | What could go wrong | What stops it | Checked by |
 | --- | --- | --- | --- |
-| Titles and notes from GitHub. Anybody with an account can open an issue in a public repository | A title carries HTML or a script and runs in a stakeholder's browser | `escape` makes every text harmless. The page's content security policy allows only its own files. | A test with a hostile title, and the browser test of the policy |
+| Titles and notes from GitHub. Anybody with an account can open an issue in a public repository | A title carries HTML or a script and runs in a stakeholder's browser | `escape` makes every text harmless. The page's content security policy allows only its own files, and one `style` element by the hash of its text, which holds only numbers. | A test with a hostile title, and the browser test of the policy |
 | An issue that an outsider wrote. Its author can change the text after a builder gave it a label | The page shows a misleading question and leads stakeholders to it | Only issues that the owner, a member or a collaborator of the project wrote reach the page | A test with an outside author |
 | Links in the page | A link leads to a `javascript:` address or to a wrong site | A link to an issue or a release must start with the GitHub address of the configured project. The address of the product must start with `https:` | A test of both kinds of link |
 | The configuration file | A wrong value shows another project or no project | Validation stops the run. Changes need a pull request | A test of each wrong value |

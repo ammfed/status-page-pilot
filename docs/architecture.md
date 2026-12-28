@@ -33,7 +33,7 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 
 ## Data
 
-`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps now, and each later ticket adds its own field: the parts, the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
+`Facts` holds the days on which the files that serve as signs came to the main branch, what the brief says, the issues with their labels, dates and parents, and the published releases. An issue carries its line `For the reader:` and not its whole text, because the text can hold names. It also carries whether a builder wrote it. Reading leaves the title and the sentence of anybody else's issue behind, so they cannot reach the page. `src/status/work.ts` says which of those issues still count. `Status` holds what each section of the page says. It holds the steps and the parts now, and each later ticket adds its own field: the movement, the decisions, the release and the time of the reading. The words are those of `GLOSSARY.md`. Nothing is kept between two runs.
 
 ## Where code goes
 
@@ -43,13 +43,14 @@ Calls go one way: Program calls Reading, Status and Page. These three do not imp
 | A rule | `src/status/` | one file for each fact on the page: `step.ts`, `movement.ts`. `status.ts` holds the type `Status` and joins the rules |
 | Which issues belong to the map, the spec and the acceptance | `src/status/work.ts` | one function for each group. Every rule uses these |
 | A section of the page, with its words | `src/page/` | one file for each section: `steps.ts`, `parts.ts`. `page.ts` holds the frame and puts the sections in order |
+| The rule for the rooms of the floor plan, and the widths of letters it counts with | `src/page/rooms.ts`, `src/page/letters.ts` | A browser test compares the widths with the typeface |
 | Words that several sections use, such as a date | `src/page/words.ts` | `<what>InWords` |
-| Colors, sizes, spaces | `src/page/styles.css` | custom properties with the token names of `docs/design.md` |
+| Colors, sizes, spaces | `src/page/styles.css` | custom properties with the token names of `docs/design.md`. Only the places of the rooms, which follow from the facts, stand in a `style` element of the page. The security policy refuses `style` attributes |
 | A file that the page loads, such as a typeface or a picture | `src/page/` | its name stands in `PAGE_FILES` in `src/build.ts`, which copies it to `dist/` |
 | A test of a rule or of a reading | `tests/` | the name of the file it tests: `movement.test.ts`. The tests of `github.ts` are in `reading.test.ts` |
 | A test of the finished page in a browser | `tests/browser/` | `<what a reader does>.spec.ts`. `site.ts` builds the page from facts and opens it |
 | Recorded answers of GitHub for tests | `tests/facts/` | `<project>-<state>.json`, written by `record.ts` without names. `recorded.ts` passes them through Reading and gives the facts |
-| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild` |
+| A made-up state that several tests need | `tests/facts/states.ts` | `at<Step>`, such as `atBuild`, and `<how many>Parts`, such as `manyParts` |
 
 ## How a slice is built
 

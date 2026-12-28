@@ -53,6 +53,8 @@ test("a complete reading writes the page with the time of the reading", async ()
   assert.match(stdout, / read at \S+: 17 issues, 0 releases\n$/);
 });
 
+const PROJECT = "https://github.com/pallets/itsdangerous";
+
 const OTHER_CONFIG = {
   name: "ItsDangerous",
   summary: "A tool that shows when somebody changed your data.",
@@ -63,15 +65,14 @@ test("another project shows its own facts after a change of the configuration on
   const { status, stdout, page } = await build(undefined, OTHER, OTHER_CONFIG);
   assert.equal(status, 0);
   assert.match(stdout, /^pallets\/itsdangerous read at \S+: 128 issues, 7 releases\n$/);
-  assert.match(
-    page,
-    /<h1>ItsDangerous<\/h1>\s*<p>A tool that shows when somebody changed your data\./,
-  );
-  // It does not follow the eight steps, so it has none of their signs.
-  assert.match(page, /<title>ItsDangerous \(Step 1 of 8: Set up\)<\/title>/);
+  assert.match(page, /<h1>ItsDangerous<\/h1>/);
+  assert.match(page, />A tool that shows when somebody changed your data\.</);
+  // It does not follow the eight steps, so it has none of their signs and no parts.
+  assert.match(page, /<title>ItsDangerous: No parts planned yet<\/title>/);
+  assert.match(page, /Step\u00a01\u00a0of\u00a08: Set up/);
   assert.match(page, /<h3>2\.2\.0<\/h3>\s*<p class="day">Released on .*16 April 2024/);
   assert.match(page, /This is a feature release/);
-  assert.deepEqual(linksOf(page), [OTHER_CONFIG.product, OTHER_CONFIG.product]);
+  assert.deepEqual(linksOf(page), [OTHER_CONFIG.product, OTHER_CONFIG.product, PROJECT]);
   assert.ok(!page.includes(PILOT.repository));
 });
 
@@ -89,6 +90,7 @@ test("a decision of another project links to the issue of that project", async (
   assert.deepEqual(linksOf(page), [
     "https://github.com/pallets/itsdangerous/issues/66",
     OTHER_CONFIG.product,
+    PROJECT,
   ]);
 });
 

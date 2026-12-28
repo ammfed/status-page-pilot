@@ -3,7 +3,7 @@ import { expect, test } from "./site.ts";
 
 test("a reader learns what the product is and at which step the project is", async ({ open }) => {
   const page = await open();
-  await expect(page).toHaveTitle("Status page pilot (Step 3 of 8: Prototype)");
+  await expect(page).toHaveTitle("Status page pilot: 0 of 8 parts work");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Status page pilot");
   await expect(
     page.getByText("A page that shows where a software project stands."),

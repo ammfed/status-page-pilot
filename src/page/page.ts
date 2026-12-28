@@ -5,7 +5,7 @@ import { decisionsSection, waitingPanel } from "./decisions.ts";
 import { footOf } from "./foot.ts";
 import { html } from "./html.ts";
 import { movementFact } from "./movement.ts";
-import { finishedParts, partsCount, partsPlan, partsWithSentences } from "./parts.ts";
+import { countInWords, finishedParts, partsCount, partsPlan, partsWithSentences } from "./parts.ts";
 import { oldFactsNote, readAtLine } from "./reading.ts";
 import { releaseSection } from "./release.ts";
 import { currentStep, stepsSection } from "./steps.ts";
@@ -28,7 +28,7 @@ export function pageOf(config: Config, status: Status): string {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policyFor(places.markup)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${name} (${step.title})</title>
+<title>${name}: ${countInWords(parts)}</title>
 <meta name="description" content="${summary}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">

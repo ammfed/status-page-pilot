@@ -27,7 +27,7 @@ ${rest ? html`<p class="next">${rest}</p>` : ""}
 </div>`;
 }
 
-function countInWords(parts: Part[]): string {
+export function countInWords(parts: Part[]): string {
   if (parts.length === 0) return "No parts planned yet";
   const working = parts.filter((part) => part.state === "works").length;
   return `${working} of ${parts.length} ${parts.length === 1 ? "part works" : "parts work"}`;

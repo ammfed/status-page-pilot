@@ -89,7 +89,7 @@ async function remoteIn(folder: string, files: Record<string, string>) {
       const run = join(folder, `run-${++runs}`);
       await write(join(run, "site"), site);
       git("clone", "--quiet", bare, join(run, "pages"));
-      return ({ target, commit, refresh = false }: Publish) => {
+      const publish = ({ target, commit, refresh = false }: Publish) => {
         const { status, stdout, stderr } = spawnSync("bash", [script("publish.sh")], {
           cwd: run,
           encoding: "utf8",
@@ -103,6 +103,34 @@ async function remoteIn(folder: string, files: Record<string, string>) {
         assert.equal(status, 0, stderr);
         return stdout + stderr;
       };
+      /** Waits for an address that serves another page three times and then the page of this run. */
+      const wait = async (target: Publish["target"]) => {
+        const curl = `#!/usr/bin/env bash
+echo >> ../asked
+file=\${@: -1}
+file=\${file%%\\?*}
+if [ "$(wc -l < ../asked)" -gt 3 ]; then cat "\${file##*/}"; fi
+`;
+        await write(join(run, "bin"), { curl, sleep: "#!/usr/bin/env bash\n" });
+        for (const name of ["curl", "sleep"]) await chmod(join(run, "bin", name), 0o755);
+        const { status, stdout, stderr } = spawnSync("bash", [script("wait-until-served.sh")], {
+          cwd: run,
+          encoding: "utf8",
+          timeout: 10_000,
+          env: {
+            PATH: `${join(run, "bin")}:${process.env.PATH}`,
+            TARGET: target,
+            GITHUB_REPOSITORY: "somebody/bridge-status",
+            GITHUB_REPOSITORY_OWNER: "somebody",
+            GITHUB_RUN_ID: "1",
+            GITHUB_STEP_SUMMARY: join(run, "summary"),
+          },
+        });
+        assert.equal(status, 0, stderr);
+        const asked = (await readFile(join(run, "asked"), "utf8")).length;
+        return { stdout, asked };
+      };
+      return { publish, wait };
     },
   };
 }
@@ -124,7 +152,7 @@ const BOTH = { ...published("", "Production"), ...published(STAGING, "Staging") 
 
 test("a deploy to staging replaces staging and leaves production alone", { skip }, async () => {
   await withRemote({ ...BOTH, "staging/gone.css": "" }, async (remote) => {
-    const publish = await remote.checkout({ "index.html": "New" });
+    const { publish } = await remote.checkout({ "index.html": "New" });
     publish({ target: "staging", commit: NEW });
     assert.equal(remote.read("staging/index.html"), "New");
     assert.equal(remote.read("staging/commit.txt"), `${NEW}\n`);
@@ -136,7 +164,7 @@ test("a deploy to staging replaces staging and leaves production alone", { skip 
 
 test("a deploy to production replaces production and leaves staging alone", { skip }, async () => {
   await withRemote({ ...BOTH, "gone.css": "" }, async (remote) => {
-    const publish = await remote.checkout({ "index.html": "New" });
+    const { publish } = await remote.checkout({ "index.html": "New" });
     publish({ target: "production", commit: NEW });
     assert.equal(remote.read("index.html"), "New");
     assert.equal(remote.read("commit.txt"), `${NEW}\n`);
@@ -151,7 +179,7 @@ test("a refresh for a commit that the target no longer runs changes nothing", {
 }, async () => {
   await withRemote({ ...BOTH, ...published("", "Newer code", NEW) }, async (remote) => {
     const before = remote.head();
-    const publish = await remote.checkout({ "index.html": "Older code" });
+    const { publish } = await remote.checkout({ "index.html": "Older code" });
     publish({ target: "production", commit: OLD, refresh: true });
     assert.equal(remote.head(), before);
   });
@@ -167,7 +195,10 @@ for (const [target, folder] of [
   test(`a refresh of ${target} with an older reading changes nothing`, { skip }, async () => {
     await withRemote({ ...BOTH, [`${folder}read-at.txt`]: `${LATER}\n` }, async (remote) => {
       const before = remote.head();
-      const publish = await remote.checkout({ "index.html": "Old", "read-at.txt": `${EARLIER}\n` });
+      const { publish } = await remote.checkout({
+        "index.html": "Old",
+        "read-at.txt": `${EARLIER}\n`,
+      });
       publish({ target, commit: OLD, refresh: true });
       assert.equal(remote.head(), before);
     });
@@ -176,7 +207,7 @@ for (const [target, folder] of [
 
 test("a refresh with a newer reading replaces the page", { skip }, async () => {
   await withRemote({ ...BOTH, "read-at.txt": `${EARLIER}\n` }, async (remote) => {
-    const publish = await remote.checkout({ "index.html": "New", "read-at.txt": `${LATER}\n` });
+    const { publish } = await remote.checkout({ "index.html": "New", "read-at.txt": `${LATER}\n` });
     publish({ target: "production", commit: OLD, refresh: true });
     assert.equal(remote.read("index.html"), "New");
     assert.equal(remote.read("read-at.txt"), `${LATER}\n`);
@@ -187,7 +218,7 @@ test("a refresh of code that writes no time of the reading replaces the page", {
   skip,
 }, async () => {
   await withRemote(BOTH, async (remote) => {
-    const publish = await remote.checkout({ "index.html": "New" });
+    const { publish } = await remote.checkout({ "index.html": "New" });
     publish({ target: "production", commit: OLD, refresh: true });
     assert.equal(remote.read("index.html"), "New");
   });
@@ -195,7 +226,10 @@ test("a refresh of code that writes no time of the reading replaces the page", {
 
 test("a deploy with an older reading still brings its code", { skip }, async () => {
   await withRemote({ ...BOTH, "read-at.txt": `${LATER}\n` }, async (remote) => {
-    const publish = await remote.checkout({ "index.html": "New", "read-at.txt": `${EARLIER}\n` });
+    const { publish } = await remote.checkout({
+      "index.html": "New",
+      "read-at.txt": `${EARLIER}\n`,
+    });
     publish({ target: "production", commit: NEW });
     assert.equal(remote.read("index.html"), "New");
   });
@@ -205,11 +239,40 @@ test("a push that loses a race arrives on the second try, beside the page that w
   skip,
 }, async () => {
   await withRemote(BOTH, async (remote) => {
-    const slower = await remote.checkout({ "index.html": "New production" });
-    const faster = await remote.checkout({ "index.html": "New staging" });
+    const { publish: slower } = await remote.checkout({ "index.html": "New production" });
+    const { publish: faster } = await remote.checkout({ "index.html": "New staging" });
     faster({ target: "staging", commit: NEW });
     assert.match(slower({ target: "production", commit: NEW }), /rejected/);
     assert.equal(remote.read("index.html"), "New production");
     assert.equal(remote.read("staging/index.html"), "New staging");
   });
 });
+
+for (const [target, other] of [
+  ["production", "staging"],
+  ["staging", "production"],
+] as const) {
+  test(`the wait for ${target} ends when a newer publish replaced its page`, { skip }, async () => {
+    await withRemote(BOTH, async (remote) => {
+      const ours = await remote.checkout({ "index.html": "Ours" });
+      ours.publish({ target, commit: NEW });
+      const newer = await remote.checkout({ "index.html": "Newer" });
+      newer.publish({ target, commit: NEW, refresh: true });
+      const { stdout, asked } = await ours.wait(target);
+      assert.match(stdout, /^::notice::/m);
+      assert.equal(asked, 1);
+    });
+  });
+
+  test(`the wait for ${target} goes on after a publish to ${other}`, { skip }, async () => {
+    await withRemote(BOTH, async (remote) => {
+      const ours = await remote.checkout({ "index.html": "Ours" });
+      ours.publish({ target, commit: NEW });
+      const newer = await remote.checkout({ "index.html": "Newer" });
+      newer.publish({ target: other, commit: NEW });
+      const { stdout, asked } = await ours.wait(target);
+      assert.doesNotMatch(stdout, /::notice::/);
+      assert.ok(asked > 3);
+    });
+  });
+}

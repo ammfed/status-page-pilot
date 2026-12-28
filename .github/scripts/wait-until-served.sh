@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Waits until the address of a target serves every file in site/, and fails after 8 minutes.
+# Ends early when a newer publish replaced the page, because then these files never appear.
 #
+#   site/    the published page
+#   pages/   the checkout from which publish.sh pushed it
 #   TARGET   staging or production
 set -euo pipefail
 
 address="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/"
-if [ "$TARGET" = staging ]; then address="${address}staging/"; fi
+own_paths=(. ':(exclude)staging')
+if [ "$TARGET" = staging ]; then
+  address="${address}staging/"
+  own_paths=(staging)
+fi
 cd site
 
 first_difference() {
@@ -17,7 +24,16 @@ first_difference() {
   done
 }
 
+replaced() {
+  git -C ../pages fetch --quiet origin gh-pages || return 1
+  ! git -C ../pages diff --quiet HEAD FETCH_HEAD -- "${own_paths[@]}"
+}
+
 while different=$(first_difference); [ -n "$different" ]; do
+  if replaced; then
+    echo "::notice::A newer publish of $TARGET replaced this one, so nothing is left to wait for"
+    exit 0
+  fi
   if [ "$SECONDS" -gt 480 ]; then
     echo "::error::After 8 minutes $address$different is not the published file"
     exit 1

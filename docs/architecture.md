@@ -98,7 +98,7 @@ New code reaches a target only through a deploy. Each deploy leaves the commit t
 
 When GitHub refuses or cuts short an answer, the program ends with a failure in the step Build. No page reaches the job that publishes, which stops at its first step, and the last page stays.
 
-Both workflows publish with the same two files in `.github/scripts/`: `publish.sh` writes the branch, and `wait-until-served.sh` checks the address. When the branch changed since the checkout, `publish.sh` takes the newest branch and places its files again. It does not rebase, because a deploy and a refresh can write the same target, and a rebase could mix two pages.
+Both workflows publish with the same two files in `.github/scripts/`: `publish.sh` writes the branch, and `wait-until-served.sh` checks the address. When the branch changed since the checkout, `publish.sh` takes the newest branch and places its files again. It does not rebase, because a deploy and a refresh can write the same target, and a rebase could mix two pages. For the same reason `wait-until-served.sh` ends with success and a notice when the branch holds a newer page of its target, because the address will never serve the older one.
 
 GitHub Pages builds the site again after each push to `gh-pages`, and asks for at most 10 builds in an hour as a soft limit. The hourly run makes two. An hour with many changes of issues can make more than 10. The jobs that publish one target run one after the other, and each waits until the address serves its page, which keeps the number down.
 

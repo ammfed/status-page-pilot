@@ -5,17 +5,17 @@ import { test as base, type Page } from "@playwright/test";
 import { writeSite } from "../../src/build.ts";
 import type { Config } from "../../src/config.ts";
 import type { Facts } from "../../src/reading/facts.ts";
-import { recorded } from "../facts/recorded.ts";
+import { recorded, repository } from "../facts/recorded.ts";
 import { READ_AT } from "../facts/states.ts";
 
 export const PRODUCTION = "https://site.example/status-page-pilot/";
 export const STAGING = `${PRODUCTION}staging/`;
 
-const config: Config = {
-  repository: "ammfed/status-page-pilot",
+export const config: Config = {
+  repository,
   name: "Status page pilot",
   summary: "A page that shows where a software project stands.",
-  product: "https://ammfed.github.io/status-page-pilot/",
+  product: "https://product.example/",
 };
 
 export type Site = {

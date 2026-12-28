@@ -278,7 +278,7 @@ const stopped: [string, Record<string, Answer>, RegExp][] = [
   [
     "a project that GitHub does not know",
     { [`${api}/git/trees/HEAD?recursive=1`]: { status: 404, body: { message: "Not Found" } } },
-    /404.*"repository" in status\.config\.json/,
+    /^GitHub shows no public project "somebody\/bridge", so write "repository" in status\.config\.json as "owner\/name" of a project that exists and is public\.$/,
   ],
   [
     "a refused token",

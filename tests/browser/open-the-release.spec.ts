@@ -1,7 +1,7 @@
 import { atImprove, withDecisions } from "../facts/states.ts";
-import { expect, test } from "./site.ts";
+import { config, expect, test } from "./site.ts";
 
-const PRODUCT = "https://ammfed.github.io/status-page-pilot/";
+const PRODUCT = config.product ?? "";
 const INK = "rgb(14, 27, 55)";
 const PAPER = "rgb(255, 255, 255)";
 
